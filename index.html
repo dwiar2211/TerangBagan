@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerangBagan model 3D</title>
+<meta name="claude:search" content="Penampil model 3D interaktif untuk produk TerangBagan: paket baterai LiFePO4 TB-01 dengan isi dalam, lampu LED dan driver, kit sewa lengkap, hub pengisian surya mini, dan bagan tancap dengan lampu menyala. Putar, zoom, buka panel paket, atur terang lampu sesuai jadwal malam. Mirip viewer produk CAD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+/* arah: ruang kerja teknik, panel spesifikasi di kanan, model di tengah. Oranye dan biru dari dokumen TerangBagan. */
+:root{--bg:#12151e;--surface:#fff;--ink:#1d2029;--muted:#5d6472;--line:#e3e6ec;--accent:#ff9f1a;--blue:#1b8cf0;--sa:#f6f8fb;--sb:#dfe6ee;--chip:#eef1f6;--navy:#12151e;--display:"Poppins",system-ui,sans-serif;--body:"Poppins",system-ui,sans-serif;--mono:"Poppins",system-ui,sans-serif;--w:76px;--row:64px;color-scheme:light}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" data-open="true">
+    <div class="logo">
+      <svg class="gull" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#1c2f4a"/><circle cx="22" cy="34" r="8" fill="#ff9f1a" opacity=".25"/><circle cx="22" cy="34" r="3.4" fill="#ffb84d"/><path d="M6 21c5-8 11-8 16-1 5-7 11-7 16 1-5-3-11-2-16 5-5-7-11-8-16-5z" fill="#fff"/></svg>
+      <span class="logo-t"><b>TERANGBAGAN</b></span>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Pilih model" style="--i:0">
+      <span class="notch" aria-hidden="true"></span><span class="orb" aria-hidden="true"></span>
+    </nav>
+  </aside>
+  <div class="main">
+    <section class="stage" id="stage" aria-label="Tampilan 3D">
+      <canvas id="c" tabindex="0" aria-label="Model 3D, seret untuk memutar"></canvas>
+      <div id="pins"></div>
+      <div class="views" id="views" role="group" aria-label="Sudut pandang"></div>
+      <div class="card" id="card" hidden></div>
+      <p class="fail" id="fail" hidden>Model 3D tidak bisa ditampilkan. Browser perlu mendukung WebGL.</p>
+    </section>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div>
+
+<style>
+@media (max-height:720px){:root{--row:54px}.logo{height:84px!important}}
+.app{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px;height:100%;min-height:0}
+/* sidebar: panel putih, item aktif jadi lingkaran berwarna dengan takik */
+.side{position:sticky;top:12px;align-self:start;height:calc(100svh - 24px);width:236px;background:#fff;border-radius:20px;display:flex;flex-direction:column;transition:width .35s cubic-bezier(.4,0,.2,1);min-height:0}
+.side[data-open="false"]{width:var(--w)}
+.logo{height:112px;display:flex;align-items:center;flex:none;padding-left:calc((var(--w) - 44px)/2);gap:16px;overflow:hidden;white-space:nowrap}
+.gull{width:44px;height:44px;flex:none}
+.logo-t b{display:block;font:600 15px/1.1 var(--display);letter-spacing:.1em;color:var(--ink)}
+.tabs{position:relative;flex:none;display:flex;flex-direction:column;--d:calc(var(--row) - 12px)}
+.notch{position:absolute;left:calc(var(--w)/2);right:0;top:0;height:var(--row);background:var(--navy);transform:translateY(calc(var(--i)*var(--row)));transition:transform .4s cubic-bezier(.5,-.2,.3,1.2);z-index:1;pointer-events:none}
+.notch::before,.notch::after{content:"";position:absolute;right:0;width:18px;height:18px}
+.notch::before{top:-18px;background:radial-gradient(circle at 0 0,transparent 17.5px,var(--navy) 18px)}
+.notch::after{bottom:-18px;background:radial-gradient(circle at 0 100%,transparent 17.5px,var(--navy) 18px)}
+.orb{position:absolute;left:calc((var(--w) - var(--d))/2);top:6px;width:var(--d);height:var(--d);border-radius:50%;background:var(--c,var(--accent));box-shadow:0 0 0 6px var(--navy);transform:translateY(calc(var(--i)*var(--row)));transition:transform .4s cubic-bezier(.5,-.2,.3,1.2),background .3s;z-index:2;pointer-events:none}
+.tab{position:relative;z-index:3;display:flex;align-items:center;width:100%;height:var(--row);border:0;background:transparent;padding:0;cursor:pointer;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden}
+.tab svg{flex:none;width:24px;height:24px;padding:0 26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;box-sizing:content-box;transition:stroke .25s}
+.tab span{font:400 13px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;transition:color .25s,opacity .2s}
+.tab:hover span{color:var(--c)}
+.tab[aria-selected="true"] svg{stroke:#fff}
+.tab[aria-selected="true"] span{color:var(--c);font-weight:500}
+.side[data-open="false"] .tab span,.side[data-open="false"] .logo-t{opacity:0}
+.tab:focus-visible,.view:focus-visible,.chip:focus-visible,.legend button:focus-visible,.pin:focus-visible,.x:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0;border-radius:20px;overflow:hidden;background:var(--surface)}
+.stage{position:relative;min-height:0;overflow:hidden;background:linear-gradient(180deg,var(--sa),var(--sb));transition:background .5s}
+.stage.night{background:linear-gradient(180deg,#0e2340,#03070f)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#fff;font:700 13px/1 var(--mono);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0;transition:opacity .2s}
+.pin[data-on="true"]{background:var(--blue);transform-origin:center}
+.pin.off,.pin.occ{opacity:0;pointer-events:none}
+.views{position:absolute;left:14px;top:14px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 28px)}
+.view{border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);padding:6px 11px;border-radius:999px;cursor:pointer;font:500 12px/1 var(--body)}
+.view:hover{border-color:var(--blue)}
+.fail{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center}
+.card{position:absolute;left:14px;bottom:36px;width:min(340px,calc(100% - 28px));background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:12px 38px 12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.card h3{margin:0 0 4px;font:600 15px/1.2 var(--display)}
+.card h3 i{font:500 13px var(--mono);color:var(--blue);font-style:normal;margin-right:6px}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.x{position:absolute;right:6px;top:6px;width:28px;height:28px;border:0;background:transparent;border-radius:6px;cursor:pointer;font-size:18px;color:var(--muted)}
+.x:hover{background:var(--chip)}
+.panel{background:var(--surface);border-left:1px solid var(--line);padding:18px 18px 28px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:18px}
+.panel h1{margin:0;font:600 24px/1.15 var(--display);text-wrap:balance}
+.panel h2{margin:0 0 8px;font:500 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ctl{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.ctl-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:500;font-size:13px}
+.ctl-h output{font:500 13px var(--mono);color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:22px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--chip);padding:8px 12px;border-radius:999px;cursor:pointer;font:500 12px/1 var(--body)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500;font-size:13px;cursor:pointer}
+.sw input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s;flex:none}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{transform:translateX(16px)}
+.sw input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.read div{background:var(--chip);border-radius:8px;padding:8px 10px}
+.read b{display:block;font:500 15px/1.3 var(--mono)}
+.read span{font-size:12px;color:var(--muted)}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.legend button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+.legend button:hover,.legend button[data-on="true"]{background:var(--chip)}
+.legend i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center;font-style:normal}
+.legend .q{color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap}
+dl.spec{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 14px;font-size:14px}
+dl.spec dt,dl.spec dd{padding:7px 0;border-top:1px solid var(--line);margin:0}
+dl.spec dt{color:var(--muted)}
+dl.spec dd{font-family:var(--mono);font-size:13px;text-align:right}
+@media (max-width:900px){
+ body{overflow:auto}.app{height:auto;min-height:100%;padding:8px;gap:8px}
+ .side,.side[data-open="true"]{width:var(--w);top:8px;height:calc(100svh - 16px)}
+ .side .tab span,.side .logo-t{display:none}
+ .logo{height:84px}
+ .main{grid-template-columns:1fr;grid-template-rows:62svh auto}
+ .stage{min-height:380px}
+ .panel{border-left:0;border-top:1px solid var(--line);overflow:visible}
+ .top{padding:10px 14px}
+}
+</style>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildPack, buildCircuit, buildLampScene, buildKit, addLightFx } from './models.js';
+import { buildHub, buildBagan } from './site.js';
+
+const $ = (s) => document.querySelector(s);
+const H = self.claude?.hot;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = { tab: 'paket', v: {} };
+const snap = () => H?.snapshot?.(() => S);
+
+/* ---------- data tiap model ---------- */
+const TABS = {
+  paket: {
+    label: 'Paket TB-01', title: 'Paket baterai TB-01',
+    lead: 'Delapan sel LiFePO4 dalam kotak tahan rendam. Geser panel depan untuk melihat sel, BMS, dan pencatat ESP32.',
+    build: () => buildPack({ soc: 0.75 }), y0: 0.138,
+    cam: { p: [-0.95, 0.52, 0.85], t: [0.02, 0.14, 0.1], min: 0.35, max: 2.4 },
+    views: { Depan: { p: [0, 0.16, 1.05], t: [0, 0.14, 0.08] }, Samping: { p: [1.1, 0.2, 0.1], t: [0, 0.14, 0.05] }, Atas: { p: [0.05, 1.15, 0.45], t: [0, 0.1, 0.05] }, 'Isi (tembus)': { p: [-0.62, 0.55, 0.62], t: [0, 0.1, 0.0], ex: 100, xr: true }, 'Samping dalam': { p: [1.05, 0.15, 0.03], t: [0, 0.14, 0.0], ex: 0, xr: true } },
+    sun: { d: 3, half: 1.2 }, catcher: 2.4,
+    specs: [['Ukuran', '±42 × 26 × 22 cm'], ['Berat', '±16 kg'], ['Sel', '8 × LiFePO4 3,2 V 60 Ah (8S)'], ['Tegangan · energi', '25,6 V · ±1,54 kWh'], ['BMS', '8S, 30 A, port data'], ['Proteksi', 'Sekring 15 A + saklar'], ['Kotak', 'IP67, tahan rendaman'], ['Pencatat', 'ESP32 + sensor suhu NTC'], ['Biaya (dengan lampu)', '±Rp6,05 juta']],
+  },
+  rangkaian: {
+    label: 'Isi rangkaian', title: 'Isi rangkaian paket',
+    lead: 'Semua komponen kelistrikan di dalam paket tanpa kotaknya: sel seri, busbar, BMS, sekring, saklar, konektor, pencatat ESP32, dan kabelnya. Pakai Sorot jalur untuk melihat satu jalur saja.',
+    build: () => buildCircuit({ front: true }), y0: 0.14,
+    cam: { p: [0.42, 0.46, 0.6], t: [0, 0.1, 0.02], min: 0.2, max: 1.8 },
+    views: { Depan: { p: [0.02, 0.15, 0.7], t: [0, 0.12, 0.02] }, Atas: { p: [0.05, 0.85, 0.25], t: [0, 0.12, 0.02] }, 'Ujung kanan': { p: [0.62, 0.22, 0.12], t: [0.1, 0.12, 0.0] }, 'Papan bawah': { p: [0.22, 0.1, 0.4], t: [0.0, 0.04, 0.03] }, Samping: { p: [1.0, 0.17, 0.0], t: [0, 0.12, 0.0] } },
+    sun: { d: 3, half: 1.2 }, catcher: 2,
+    specs: [['Susunan sel', '8S, 25,6 V, 60 Ah'], ['Energi', '±1,54 kWh (1.536 Wh)'], ['BMS', '8S, 30 A, UART/Bluetooth'], ['Sekring', '15 A (±2,3× arus kerja)'], ['Arus lampu penuh', '±6,4 A'], ['Pencatat', 'ESP32 + DC-DC 5 V + NTC'], ['Biaya set elektronik', '±Rp350 ribu (pencatat)']],
+    note: 'Letak komponen dan rute kabel adalah usulan. Titik sambung catu pencatat ESP32 tidak digambar di dokumen, di model ini diambil setelah sekring.',
+  },
+  lampu: {
+    label: 'Lampu + driver', title: 'Lampu LED 150 W dan driver',
+    lead: 'Modul LED tahan air yang digantung di bawah dek, dengan driver arus konstan yang bisa meredupkan terang sepanjang malam.',
+    build: () => { const g = buildLampScene(); addLightFx(g.getObjectByName('Lampu_LED'), { h: 0.62, r: 0.6, k: 5, op: 0.045 }); return g; }, y0: 0,
+    cam: { p: [1.9, 1.0, 2.3], t: [0.3, 0.42, 0], min: 0.5, max: 4 },
+    views: { Depan: { p: [0.3, 0.7, 1.9], t: [0.25, 0.5, 0] }, 'Dari bawah': { p: [0.5, 0.12, 0.9], t: [0, 0.6, 0] }, Driver: { p: [0.85, 0.3, 0.55], t: [0.62, 0.04, 0] } },
+    sun: { d: 4, half: 1.8 }, catcher: 4,
+    specs: [['Daya LED', '150 W, tahan air'], ['Driver', 'Arus konstan, ±92%'], ['Jadwal terang', '100% · 75% · 50%'], ['Energi per malam', '1.012 Wh (lampu)'], ['Dari baterai', '±1.100 Wh, puncak ±6,4 A'], ['Kabel', '10 m, 4 mm², rugi ±2,3%']],
+    note: 'Gambar 5 di dokumen memakai tiga titik lampu. Di model bagan, daya 150 W dibagi tiga kepala 50 W.',
+  },
+  kit: {
+    label: 'Kit sewa', title: 'Satu paket sewa lengkap',
+    lead: 'Isi satu paket yang dibawa nelayan: baterai, tiga kepala lampu, driver, dan kabel 10 m.',
+    build: buildKit, y0: 0,
+    cam: { p: [1.35, 0.95, 1.5], t: [0, 0.1, 0.1], min: 0.6, max: 4 },
+    views: { Semua: { p: [0.2, 1.9, 1.5], t: [0, 0.05, 0.1] }, Paket: { p: [0.5, 0.4, 0.75], t: [0, 0.14, -0.12] }, Lampu: { p: [0.2, 0.55, 1.15], t: [0, 0.05, 0.52] } },
+    sun: { d: 4, half: 1.8 }, catcher: 4,
+    specs: [['Isi paket', 'Paket, lampu, driver, kabel, rangka gantung'], ['Biaya komponen', '±Rp6,05 juta'], ['Sewa', 'Rp25.000 per malam'], ['Balik modal', '±2,9 th (hub surya)'], ['', '±1,7 th (isi dari PLN)']],
+  },
+  hub: {
+    label: 'Hub pengisian', title: 'Hub pengisian mini',
+    lead: 'Bangunan koperasi dekat dermaga: panel di atap, rak isi ulang 10 slot, inverter, dan router. Warna di tepi slot menunjukkan status paket.',
+    build: buildHub, y0: 0,
+    cam: { p: [4.6, 4.4, 10.6], t: [0, 1.5, -0.6], min: 3, max: 30 },
+    views: { Luar: { p: [8.5, 6.2, 11.5], t: [0, 1.5, 0] }, Dalam: { p: [4.6, 4.4, 10.6], t: [0, 1.5, -0.6] }, Rak: { p: [0.6, 1.5, 4.2], t: [0.55, 0.8, -2] }, Peralatan: { p: [-2.2, 1.7, 2.8], t: [-2.1, 1.4, -2.2] }, Atas: { p: [0.5, 13, 6], t: [0, 2.5, 0] } },
+    sun: { d: 22, half: 11 }, catcher: 0,
+    specs: [['Melayani', '10 paket'], ['Panel surya', '±4,5 kWp (8 × ±550 Wp)'], ['Inverter', 'Hybrid 5 kW + masukan PLN'], ['Charger', '29,2 V, 10 A per slot'], ['Daya isi puncak', '±2,9 kW'], ['Waktu isi', '±3,8 jam (09.00–15.00)'], ['Perkiraan biaya', '±Rp68,5 juta']],
+    note: 'Ukuran bangunan dan letak alat adalah usulan penataan, bukan gambar kerja.',
+  },
+  bagan: {
+    label: 'Bagan tancap', title: 'Bagan tancap dengan lampu TerangBagan',
+    lead: 'Paket di dek, kabel 10 m ke tiga lampu di bawah dek, ikan berkumpul di bawah cahaya, jaring angkat menunggu di bawahnya.',
+    build: () => { const g = buildBagan(); g.userData.lamps.forEach(l => addLightFx(l, { h: 3.2, r: 1.8, k: 14 })); return g; }, y0: 0,
+    cam: { p: [10.5, 6.2, 10.5], t: [0, 0.6, 0], min: 3, max: 30 },
+    views: { Luar: { p: [10.5, 6.2, 10.5], t: [0, 0.6, 0] }, Dek: { p: [4.4, 4.6, 5.4], t: [0.6, 2.0, 0.6] }, 'Bawah air': { p: [5.5, -1.6, 5.5], t: [0, -1.2, 0] }, Lampu: { p: [2.6, 1.2, 3.3], t: [0, 1.5, 0] } },
+    sun: { d: 22, half: 10 }, catcher: 0,
+    specs: [['Jenis', 'Bagan tancap'], ['Jam nyala', '19.00–04.00 (9 jam)'], ['Lampu', '3 titik, total ±150 W'], ['Terpakai per malam', '±72% kapasitas'], ['Cadangan', '±28% (±430 Wh)'], ['Kabel', '10 m, 4 mm², kedap air']],
+    note: 'Tinggi dek, jarak tiang, dan ukuran jaring adalah contoh. Tiap bagan berbeda.',
+  },
+};
+const ORDER = ['paket', 'rangkaian', 'lampu', 'kit', 'hub', 'bagan'];
+
+/* ---------- three.js ---------- */
+const stage = $('#stage'), canvas = $('#c');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (e) { $('#fail').hidden = false; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(36, 1, 0.02, 300);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.56;
+const hemi = new THREE.HemisphereLight(0xdce8f2, 0x9a9078, 1.0); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+const world = new THREE.Group(); scene.add(world);
+const catcher = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3 }));
+catcher.receiveShadow = true; scene.add(catcher);
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+function setLook(night, tab) {
+  const t = TABS[tab];
+  hemi.color.setHex(night ? 0x5c7db0 : 0xdce8f2); hemi.groundColor.setHex(night ? 0x0b1422 : 0x9a9078);
+  hemi.intensity = night ? 0.28 : 1.0;
+  sun.color.setHex(night ? 0x7f9fd8 : 0xffffff); sun.intensity = night ? 0.45 : 2.4;
+  scene.environmentIntensity = night ? 0.1 : 0.6;
+  stage.classList.toggle('night', night);
+  const d = t.sun.d, h = t.sun.half;
+  sun.position.set(d * 0.55, d * 0.9, d * 0.5); sun.target.position.set(0, 0, 0);
+  Object.assign(sun.shadow.camera, { left: -h, right: h, top: h, bottom: -h, near: 0.1, far: d * 4 }); sun.shadow.camera.updateProjectionMatrix();
+}
+
+/* ---------- penampung state ---------- */
+const cache = {};
+let cur = null; // {id, model, pins, tick}
+let tween = null, selected = null, openState = true;
+
+function ctl(kind, o) {
+  const w = document.createElement('div');
+  if (kind === 'slider') {
+    const v = S.v[o.id] ?? o.def; w.className = 'ctl';
+    w.innerHTML = `<div class="ctl-h"><label for="${o.id}">${o.label}</label><output></output></div><input type="range" id="${o.id}" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}">`;
+    const i = w.querySelector('input'), out = w.querySelector('output');
+    const f = () => { out.textContent = o.fmt ? o.fmt(+i.value) : i.value; S.v[o.id] = +i.value; o.on(+i.value); snap(); };
+    i.addEventListener('input', f); f();
+  } else if (kind === 'toggle') {
+    const v = S.v[o.id] ?? o.def; w.className = 'ctl';
+    w.innerHTML = `<label class="sw"><span>${o.label}</span><input type="checkbox" id="${o.id}" ${v ? 'checked' : ''}></label>`;
+    const i = w.querySelector('input');
+    const f = () => { S.v[o.id] = i.checked; o.on(i.checked); snap(); };
+    i.addEventListener('change', f); f();
+  } else if (kind === 'chips') {
+    let v = S.v[o.id] ?? o.def; w.className = 'ctl';
+    w.innerHTML = `<div class="ctl-h"><span>${o.label}</span></div><div class="chips" role="group" aria-label="${o.label}"></div>`;
+    const box = w.querySelector('.chips');
+    const paint = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+    o.opts.forEach(([val, lab]) => {
+      const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.dataset.v = val; b.textContent = lab;
+      b.addEventListener('click', () => { v = isNaN(+val) ? val : +val; S.v[o.id] = v; paint(); o.on(v); snap(); }); box.appendChild(b);
+    });
+    paint(); o.on(isNaN(+v) ? v : +v);
+  }
+  return w;
+}
+
+/* ---------- panel ---------- */
+function buildPanel(id) {
+  const t = TABS[id], p = $('#panel'); p.innerHTML = '';
+  const head = document.createElement('div');
+  head.innerHTML = `<h1>${t.title}</h1>`; p.appendChild(head);
+  const cbox = document.createElement('section'); cbox.innerHTML = '<h2>Atur tampilan</h2>'; p.appendChild(cbox);
+  const m = cur.model;
+  if (id === 'paket') {
+    cbox.append(
+      ctl('slider', { id: 'ex', label: 'Buka panel depan', min: 0, max: 100, step: 1, def: 100, fmt: v => v + '%', on: v => { m.userData.explode(v / 100); openState = v > 25 || S.v.xr; pinsVis(); } }),
+      ctl('toggle', { id: 'xr', label: 'Kotak tembus pandang', def: false, on: v => { m.userData.xray(v); openState = (S.v.ex ?? 100) > 25 || v; pinsVis(); } }),
+      ctl('slider', { id: 'soc', label: 'Sisa daya pada indikator', min: 0, max: 100, step: 25, def: 75, fmt: v => v + '%', on: v => m.userData.setSoC(v / 100) }),
+    );
+  } else if (id === 'rangkaian') {
+    cbox.append(
+      ctl('chips', { id: 'fo', label: 'Sorot jalur', opts: [['semua', 'Semua'], ['daya', 'Daya'], ['balance', 'Balance'], ['data', 'Data']], def: 'semua', on: v => m.userData.focus(v) }),
+      ctl('chips', { id: 'ce', label: 'Sel baterai', opts: [['padat', 'Padat'], ['tembus', 'Tembus'], ['hilang', 'Sembunyi']], def: 'tembus', on: v => m.userData.cells(v) }),
+      ctl('toggle', { id: 'gh', label: 'Bayangan panel depan', def: true, on: v => m.userData.ghost(v) }),
+    );
+  } else if (id === 'lampu') {
+    const lamp = m.getObjectByName('Lampu_LED');
+    const set = (l) => lamp.userData.setLevel(l);
+    cbox.append(
+      ctl('chips', { id: 'lv', label: 'Terang (jadwal peredupan)', opts: [[100, '100%'], [75, '75%'], [50, '50%'], [0, 'Mati']], def: 100, on: v => set(v / 100) }),
+      ctl('chips', { id: 'col', label: 'Warna LED', opts: [['7db4ff', 'Biru'], ['f4f8ff', 'Putih'], ['8dffb4', 'Hijau']], def: '7db4ff', on: v => lamp.userData.setColor(parseInt(v, 16)) }),
+    );
+  } else if (id === 'hub') {
+    const roof = m.getObjectByName('Atap_dan_panel'), fw = m.getObjectByName('Dinding_depan');
+    cbox.append(
+      ctl('toggle', { id: 'rf', label: 'Atap dan panel surya', def: true, on: v => { roof.visible = v; } }),
+      ctl('toggle', { id: 'fw', label: 'Dinding depan', def: false, on: v => { fw.visible = v; } }),
+    );
+  } else if (id === 'bagan') {
+    buildBaganControls(cbox, m);
+  }
+  if (cbox.children.length < 2) cbox.remove();
+  // daftar bagian
+  const lg = document.createElement('section'); lg.innerHTML = '<h2>Bagian</h2>';
+  const ul = document.createElement('ul'); ul.className = 'legend';
+  cur.pins.forEach(o => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.dataset.n = o.userData.hs.n;
+    b.innerHTML = `<i>${o.userData.hs.n}</i><span>${o.userData.hs.label}</span>` + (o.userData.hs.open ? '<span class="q">di dalam</span>' : '');
+    b.addEventListener('click', () => select(o)); li.appendChild(b); ul.appendChild(li);
+  });
+  lg.appendChild(ul); p.appendChild(lg);
+  const sp = document.createElement('section'); sp.innerHTML = '<h2>Spesifikasi dari dokumen</h2>';
+  const dl = document.createElement('dl'); dl.className = 'spec';
+  t.specs.forEach(([k, v]) => { dl.insertAdjacentHTML('beforeend', `<dt>${k}</dt><dd>${v}</dd>`); });
+  sp.appendChild(dl); p.appendChild(sp);
+}
+
+function buildBaganControls(box, m) {
+  const lamps = m.userData.lamps;
+  const read = document.createElement('div'); read.className = 'read';
+  read.innerHTML = '<div><b id="r-p">0 W</b><span>Daya lampu</span></div><div><b id="r-l">0%</b><span>Terang</span></div><div><b id="r-e">0 Wh</b><span>Dari baterai</span></div><div><b id="r-s">100%</b><span>Sisa baterai</span></div>';
+  const clock = (h) => { const m = Math.round(((19 + h) % 24) * 60); return String(Math.floor(m / 60)).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0'); };
+  const level = (h) => h < 3 ? 1 : h < 6 ? 0.75 : 0.5;
+  const energy = (h) => 150 * (Math.min(h, 3) + 0.75 * Math.min(Math.max(h - 3, 0), 3) + 0.5 * Math.min(Math.max(h - 6, 0), 3)) / 0.92;
+  let night = String(S.v.nt ?? 'true') === 'true', hr = S.v.hr ?? 4;
+  const apply = () => {
+    const l = night ? level(hr) : 0;
+    lamps.forEach(x => x.userData.setLevel(l));
+    setLook(night, 'bagan');
+    const e = night ? energy(hr) : 0, soc = Math.max(0, 1 - e / 1536);
+    read.querySelector('#r-p').textContent = Math.round(150 * l) + ' W';
+    read.querySelector('#r-l').textContent = Math.round(l * 100) + '%';
+    read.querySelector('#r-e').textContent = Math.round(e) + ' Wh';
+    read.querySelector('#r-s').textContent = Math.round(soc * 100) + '%';
+    m.userData.pack.userData.setSoC(soc);
+  };
+  const hrCtl = ctl('slider', { id: 'hr', label: 'Jam malam', min: 0, max: 9, step: 0.25, def: 4, fmt: v => clock(v) + ' · ' + Math.round(level(v) * 100) + '%', on: v => { hr = v; apply(); } });
+  box.append(
+    ctl('chips', { id: 'nt', label: 'Waktu', opts: [['true', 'Malam'], ['false', 'Siang']], def: 'true', on: v => { night = v === true || v === 'true'; hrCtl.querySelector('input').disabled = !night; apply(); } }),
+    hrCtl,
+    ctl('toggle', { id: 'fs', label: 'Ikan', def: true, on: v => { m.userData.fish.visible = v; } }),
+    ctl('toggle', { id: 'wt', label: 'Permukaan air', def: true, on: v => { m.userData.water.visible = v; } }),
+    read,
+  );
+  apply();
+}
+
+/* ---------- pin dan kartu ---------- */
+const pinsEl = $('#pins');
+function makePins() {
+  pinsEl.innerHTML = '';
+  cur.pins.forEach(o => {
+    const b = document.createElement('button'); b.className = 'pin'; b.type = 'button';
+    b.textContent = o.userData.hs.n; b.setAttribute('aria-label', o.userData.hs.label);
+    b.addEventListener('click', () => select(o)); pinsEl.appendChild(b); o.userData.el = b;
+  });
+}
+function pinsVis() { if (!cur) return; cur.pins.forEach(o => o.userData.el?.classList.toggle('off', o.userData.hs.open && !openState)); }
+const _v = new THREE.Vector3(), _d = new THREE.Vector3(), rc = new THREE.Raycaster(); let occTick = 0;
+const vis = (o) => { while (o) { if (!o.visible) return false; o = o.parent; } return true; };
+function updateOcc() {
+  if (++occTick % 8) return;
+  for (const o of cur.pins) {
+    o.getWorldPosition(_v); _d.copy(_v).sub(camera.position); const dist = _d.length(); _d.normalize();
+    rc.set(camera.position, _d); rc.far = dist - 0.02;
+    o.userData.occ = rc.intersectObject(cur.model, true).some(h => h.object.isMesh && !h.object.material.transparent && vis(h.object));
+  }
+  cur.pins.forEach(o => o.userData.el?.classList.toggle('occ', !!o.userData.occ));
+}
+function updatePins() {
+  if (!cur) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const o of cur.pins) {
+    const el = o.userData.el; if (!el) continue;
+    o.getWorldPosition(_v); _v.project(camera);
+    const hide = _v.z > 1 || _v.z < -1;
+    el.style.visibility = hide ? 'hidden' : 'visible';
+    el.style.transform = `translate(${(_v.x * 0.5 + 0.5) * w - 13}px,${(-_v.y * 0.5 + 0.5) * h - 13}px)`;
+  }
+}
+function select(o) {
+  const same = selected === o; selected = same ? null : o;
+  cur.pins.forEach(p => { p.userData.el?.setAttribute('data-on', String(p === selected)); });
+  document.querySelectorAll('.legend button').forEach(b => b.dataset.on = String(selected && +b.dataset.n === selected.userData.hs.n));
+  const card = $('#card');
+  if (!selected) { card.hidden = true; return; }
+  const d = selected.userData.hs;
+  card.innerHTML = `<button class="x" aria-label="Tutup">×</button><h3><i>${d.n}</i>${d.label}</h3><p>${d.desc}</p>`;
+  card.hidden = false; card.querySelector('.x').addEventListener('click', () => select(selected));
+  if (d.open && !openState && cur.id === 'paket') { const s = document.getElementById('ex'); if (s) { s.value = 70; s.dispatchEvent(new Event('input')); } }
+  const wp = new THREE.Vector3(); selected.getWorldPosition(wp);
+  goTo(null, wp, true);
+}
+
+/* ---------- kamera ---------- */
+function goTo(p, t, keepOffset) {
+  const from = { p: camera.position.clone(), t: controls.target.clone() };
+  const to = { t: t ? (t.isVector3 ? t.clone() : new THREE.Vector3(...t)) : from.t.clone() };
+  to.p = keepOffset ? to.t.clone().add(from.p.clone().sub(from.t)) : new THREE.Vector3(...p);
+  if (reduce) { camera.position.copy(to.p); controls.target.copy(to.t); controls.update(); return; }
+  tween = { t0: performance.now(), d: 650, from, to };
+}
+
+
+/* ---------- ganti model ---------- */
+function show(id, first) {
+  if (!TABS[id]) id = 'paket';
+  S.tab = id; if (!first) history.replaceState(null, '', '#' + id);
+  const t = TABS[id];
+  if (cur) { world.remove(cur.model); cur = null; }
+  if (!cache[id]) {
+    const model = t.build(); model.position.y = t.y0;
+    const pins = []; model.traverse(o => { if (o.userData?.hs) pins.push(o); });
+    pins.sort((a, b) => a.userData.hs.n - b.userData.hs.n);
+    cache[id] = { id, model, pins };
+  }
+  cur = cache[id]; world.add(cur.model);
+  selected = null; $('#card').hidden = true; openState = id !== 'paket' || true;
+  setLook(false, id);
+  catcher.visible = t.catcher > 0; catcher.scale.set(t.catcher, 1, t.catcher);
+  scene.fog = null;
+  makePins(); buildPanel(id); pinsVis();
+  controls.minDistance = t.cam.min; controls.maxDistance = t.cam.max;
+  camera.position.set(...t.cam.p); controls.target.set(...t.cam.t); controls.update(); tween = null;
+  const vb = $('#views'); vb.innerHTML = '';
+  Object.entries(t.views).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'view'; b.type = 'button'; b.textContent = k; b.addEventListener('click', () => { goTo(v.p, v.t); if (v.ex != null) { const s = document.getElementById('ex'); if (s) { s.value = v.ex; s.dispatchEvent(new Event('input')); } } if (v.xr != null) { const x = document.getElementById('xr'); if (x) { x.checked = v.xr; x.dispatchEvent(new Event('change')); } } }); vb.appendChild(b); });
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id)));
+  tabsEl.style.setProperty('--i', ORDER.indexOf(id)); tabsEl.style.setProperty('--c', COL[id]); document.documentElement.style.setProperty('--accent', COL[id]);
+  snap();
+}
+const tabsEl = $('#tabs');
+const COL = { paket: '#ff9f1a', rangkaian: '#ef4136', lampu: '#a63fe6', kit: '#1cc42b', hub: '#1b8cf0', bagan: '#0fb5a6' };
+const ICON = {
+  paket: '<svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M22 10.5v3M6.5 10v4M10.5 10v4"/></svg>',
+  rangkaian: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9.5 3v4M14.5 3v4M9.5 17v4M14.5 17v4M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg>',
+  lampu: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  kit: '<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  hub: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>',
+  bagan: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M2 14c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>',
+};
+ORDER.forEach(id => {
+  const b = document.createElement('button'); b.className = 'tab'; b.type = 'button'; b.role = 'tab'; b.dataset.id = id; b.title = TABS[id].label;
+  b.style.setProperty('--c', COL[id]); b.innerHTML = ICON[id] + '<span></span>'; b.querySelector('span').textContent = TABS[id].label;
+  b.addEventListener('click', () => show(id)); tabsEl.appendChild(b);
+});
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (TABS[id] && id !== S.tab) show(id, true); });
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock(); let animT = 0;
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (!reduce) animT += dt;
+  if (tween) {
+    const k = Math.min(1, (performance.now() - tween.t0) / tween.d), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    camera.position.lerpVectors(tween.from.p, tween.to.p, e); controls.target.lerpVectors(tween.from.t, tween.to.t, e);
+    if (k >= 1) tween = null;
+  }
+  controls.update();
+  if (cur) { cur.model.userData.update?.(animT); renderer.render(scene, camera); updatePins(); updateOcc(); }
+}
+
+function boot(d) {
+  d = d || {}; S.v = d.v || {};
+  const want = location.hash.slice(1) || d.tab || 'paket';
+  resize(); show(TABS[want] ? want : 'paket', true);
+  requestAnimationFrame(frame);
+}
+H?.ready ? H.ready(boot) : boot(H?.data ?? {});
+</script>
+</body>
+</html>
