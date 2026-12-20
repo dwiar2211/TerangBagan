@@ -19,8 +19,66 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 </style>
+
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            ocean: { 950: '#070D17', 900: '#0B1320', 800: '#111B2E', 700: '#192742' },
+            led: '#38BDF8',
+            solar: '#F59E0B',
+            ready: '#10B981',
+            alert: '#F43F5E',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    #mode-operator { background-color: #0B1320; color: #E2E8F0; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+    .glass { background: rgba(17, 27, 46, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .glass-strong { background: rgba(11, 19, 32, 0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(148, 163, 184, 0.18); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B1320; }
+    ::-webkit-scrollbar-thumb { background: #263654; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38BDF8; }
+    @keyframes pulseRing { 0% { transform: scale(0.85); opacity: 0.85; } 70% { transform: scale(1.9); opacity: 0; } 100% { transform: scale(1.9); opacity: 0; } }
+    .animate-pulse-ring { transform-box: fill-box; transform-origin: center; animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+    .flow-line { stroke-dasharray: 6 6; animation: dashFlow 1.2s linear infinite; }
+    .map-grab { cursor: grab; }
+    .map-grab:active { cursor: grabbing; }
+  </style>
+
+<style>
+  .is-hidden{display:none!important}
+  #mode-viewer{height:100%}
+  #mode-operator{min-height:100%}
+  #tb-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:8px;font-family:Poppins,system-ui,sans-serif;font-size:13px}
+  #tb-nav a{padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:500;background:rgba(18,21,30,.85);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  #tb-nav a.tb-active{background:#ff9f1a;color:#12151e;font-weight:600}
+</style>
 </head>
 <body>
+<nav id="tb-nav">
+  <a href="#viewer" data-mode="viewer">Model 3D</a>
+  <a href="#operator" data-mode="operator">Dashboard Operator</a>
+</nav>
+<div id="mode-viewer">
 <div class="app">
   <aside class="side" id="side" data-open="true">
     <div class="logo">
@@ -145,7 +203,7 @@ const TABS = {
     lead: 'Delapan sel LiFePO4 dalam kotak tahan rendam. Geser panel depan untuk melihat sel, BMS, dan pencatat ESP32.',
     build: () => buildPack({ soc: 0.75 }), y0: 0.138,
     cam: { p: [-0.95, 0.52, 0.85], t: [0.02, 0.14, 0.1], min: 0.35, max: 2.4 },
-    views: { Depan: { p: [0, 0.16, 1.05], t: [0, 0.14, 0.08] }, Samping: { p: [1.1, 0.2, 0.1], t: [0, 0.14, 0.05] }, Atas: { p: [0.05, 1.15, 0.45], t: [0, 0.1, 0.05] }, 'Bagian Isi': { p: [-0.62, 0.55, 0.62], t: [0, 0.1, 0.0], ex: 100, xr: true }, 'Samping dalam': { p: [1.05, 0.15, 0.03], t: [0, 0.14, 0.0], ex: 0, xr: true } },
+    views: { Depan: { p: [0, 0.16, 1.05], t: [0, 0.14, 0.08] }, Samping: { p: [1.1, 0.2, 0.1], t: [0, 0.14, 0.05] }, Atas: { p: [0.05, 1.15, 0.45], t: [0, 0.1, 0.05] }, 'Isi (tembus)': { p: [-0.62, 0.55, 0.62], t: [0, 0.1, 0.0], ex: 100, xr: true }, 'Samping dalam': { p: [1.05, 0.15, 0.03], t: [0, 0.14, 0.0], ex: 0, xr: true } },
     sun: { d: 3, half: 1.2 }, catcher: 2.4,
     specs: [['Ukuran', '±42 × 26 × 22 cm'], ['Berat', '±16 kg'], ['Sel', '8 × LiFePO4 3,2 V 60 Ah (8S)'], ['Tegangan · energi', '25,6 V · ±1,54 kWh'], ['BMS', '8S, 30 A, port data'], ['Proteksi', 'Sekring 15 A + saklar'], ['Kotak', 'IP67, tahan rendaman'], ['Pencatat', 'ESP32 + sensor suhu NTC'], ['Biaya (dengan lampu)', '±Rp6,05 juta']],
   },
@@ -480,6 +538,1210 @@ function boot(d) {
   requestAnimationFrame(frame);
 }
 H?.ready ? H.ready(boot) : boot(H?.data ?? {});
+</script>
+</div>
+<div id="mode-operator" class="dark min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- BANNER DATA CONTOH -->
+  <div class="bg-amber-500/15 border-b border-amber-500/40 text-amber-200 text-[11px] sm:text-xs px-3 py-1.5 text-center">
+    <b>Tampilan prototipe.</b> Nama nelayan, nomor bagan, dan status paket adalah <b>data contoh</b>. Belum terhubung ke ESP32, MQTT, atau server.
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-40 glass-strong border-b border-slate-800/80 px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+
+      <div class="flex items-center gap-3">
+        <button id="btn-menu" aria-label="Buka Menu Navigasi" class="p-2.5 rounded-xl bg-ocean-800 hover:bg-ocean-700 border border-slate-700/70 text-slate-200 transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          </div>
+          <span class="font-bold tracking-tight text-sm text-white">Terang<span class="text-led">Bagan</span></span>
+        </div>
+      </div>
+
+      <div class="flex-1 flex flex-col items-center justify-center min-w-[240px]">
+        <div class="text-center">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">TerangBagan Command Center</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 font-medium">Hub Koperasi PPN Karangantu · Teluk Banten</p>
+        </div>
+
+        <div id="kpi-pills" class="mt-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+          <button data-filter="Siap" class="kpi-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Siap</span>
+            <span id="count-siap" class="font-mono font-bold bg-emerald-500/20 px-1.5 py-0.5 rounded-full text-[11px]">2</span>
+          </button>
+          <button data-filter="Dipinjam" class="kpi-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 transition">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span><span>Dipinjam</span>
+            <span id="count-dipinjam" class="font-mono font-bold bg-sky-500/20 px-1.5 py-0.5 rounded-full text-[11px]">5</span>
+          </button>
+          <button data-filter="Mengisi" class="kpi-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Mengisi</span>
+            <span id="count-mengisi" class="font-mono font-bold bg-amber-500/20 px-1.5 py-0.5 rounded-full text-[11px]">2</span>
+          </button>
+          <button data-filter="Perlu Cek" id="pill-alert" class="kpi-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/50 transition shadow-sm shadow-rose-500/20">
+            <span class="relative flex h-2 w-2">
+              <span id="alert-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+            </span>
+            <span>Perlu Cek</span>
+            <span id="count-cek" class="font-mono font-bold bg-rose-500/25 px-1.5 py-0.5 rounded-full text-[11px]">1</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-time-mode" title="Ubah Mode Waktu Simulasi" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-ocean-800 hover:bg-ocean-700 border border-slate-700/70 text-xs font-semibold transition">
+          <span id="time-icon" class="text-amber-400">☀️</span>
+          <span id="time-label" class="hidden md:inline text-slate-200">Siang: PV</span>
+        </button>
+        <button id="btn-weather-mode" title="Ubah Kondisi Cuaca" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-ocean-800 hover:bg-ocean-700 border border-slate-700/70 text-xs font-semibold transition">
+          <span id="weather-icon">🌤️</span>
+          <span id="weather-label" class="hidden lg:inline text-slate-200">Cerah</span>
+        </button>
+        <button id="btn-open-qr" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-sky-500/25 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 7h3v3H7V7zm7 0h3v3h-3V7zm-7 7h3v3H7v-3zm7 3h3m-3-3h.01M17 14h.01" /></svg>
+          <span>Scan QR</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAV DRAWER -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="nav-drawer" class="fixed top-0 left-0 z-50 h-full w-72 max-w-[85vw] glass-strong border-r border-slate-700/70 transform -translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+        </div>
+        <div>
+          <div class="font-bold text-white text-sm">TerangBagan OS</div>
+          <div class="text-[11px] text-slate-400">Operator Koperasi</div>
+        </div>
+      </div>
+      <button id="btn-close-drawer" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <nav class="p-3 flex-1 space-y-1.5 overflow-y-auto">
+      <button data-nav="map" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30 transition"><span>🗺️</span><span>Peta &amp; Pantauan Langsung</span></button>
+      <button data-nav="rack" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition"><span>🔋</span><span>Rak Hub 10-Slot &amp; PLTS</span></button>
+      <button data-nav="qr" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition"><span>📷</span><span>Transaksi QR Pinjam/Kembali</span></button>
+      <button data-nav="diag" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition"><span>🩺</span><span>Diagnostik Baterai 8S</span></button>
+      <button data-nav="impact" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition"><span>🌿</span><span>Laporan Tagihan &amp; Dampak CO₂</span></button>
+      <a href="#viewer" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-semibold text-slate-400 hover:bg-slate-800/80 transition mt-4 border-t border-slate-800 pt-4"><span>↩️</span><span>Kembali ke Model 3D</span></a>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-1">
+      <div class="flex justify-between"><span>PLTS Atap Hub</span><span class="font-mono text-amber-400">4,5 kWp</span></div>
+      <div class="flex justify-between"><span>Paket di Hub</span><span class="font-mono text-slate-200">10 Unit (8S LFP)</span></div>
+      <div class="flex justify-between"><span>Tarif Sewa</span><span class="font-mono text-emerald-400">Rp25.000/malam</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 space-y-5">
+
+    <!-- PETA -->
+    <section id="section-map" class="relative rounded-2xl overflow-hidden border border-slate-700/60 shadow-2xl bg-ocean-950">
+      <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+          <div class="glass rounded-xl p-1 flex items-center gap-1">
+            <button data-map-filter="all" class="map-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 transition">Semua Unit</button>
+            <button data-map-filter="Dipinjam" class="map-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800/70 transition">Hanya Di Laut</button>
+            <button data-map-filter="Perlu Cek" class="map-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800/70 transition">Perlu Cek</button>
+          </div>
+          <div class="relative">
+            <input id="map-search" type="text" placeholder="Cari TB-01 / Nelayan..." class="glass pl-8 pr-3 py-1.5 rounded-xl text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 w-44 sm:w-52" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          </div>
+        </div>
+
+        <div id="night-stage-bar" class="hidden pointer-events-auto glass rounded-xl px-3 py-1.5 flex items-center gap-2.5 text-xs">
+          <span class="flex items-center gap-1.5 font-semibold text-sky-300"><span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>Operasi Malam:</span>
+          <div class="flex items-center gap-1">
+            <button data-stage="0" class="stage-btn px-2 py-0.5 rounded-md font-mono font-bold bg-sky-500 text-slate-950">100%</button>
+            <button data-stage="1" class="stage-btn px-2 py-0.5 rounded-md font-mono font-semibold text-slate-300 hover:bg-slate-700">75%</button>
+            <button data-stage="2" class="stage-btn px-2 py-0.5 rounded-md font-mono font-semibold text-slate-300 hover:bg-slate-700">50%</button>
+          </div>
+          <span id="stage-clock" class="font-mono text-slate-400 hidden sm:inline">19.00–22.00</span>
+        </div>
+
+        <div class="glass rounded-xl p-1 flex items-center gap-1 pointer-events-auto">
+          <button id="btn-zoom-in" title="Perbesar Peta" class="p-1.5 rounded-lg hover:bg-slate-700/70 text-slate-200 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg></button>
+          <button id="btn-zoom-out" title="Perkecil Peta" class="p-1.5 rounded-lg hover:bg-slate-700/70 text-slate-200 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/></svg></button>
+          <button id="btn-zoom-reset" title="Reset Posisi Peta" class="px-2 py-1 rounded-lg hover:bg-slate-700/70 text-[11px] font-mono text-slate-300 transition">Reset</button>
+        </div>
+      </div>
+
+      <div id="map-container" class="relative w-full h-[430px] sm:h-[500px] lg:h-[540px] select-none map-grab overflow-hidden">
+        <svg id="maritime-svg" viewBox="0 0 1000 540" class="w-full h-full block">
+          <defs>
+            <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop id="ocean-stop-1" offset="0%" stop-color="#0A1E36" />
+              <stop id="ocean-stop-2" offset="60%" stop-color="#0D2847" />
+              <stop id="ocean-stop-3" offset="100%" stop-color="#113257" />
+            </linearGradient>
+            <radialGradient id="ledGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.72" />
+              <stop offset="45%" stop-color="#0284C7" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#0284C7" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="seaGrid" width="80" height="80" patternUnits="userSpaceOnUse">
+              <path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(148, 163, 184, 0.08)" stroke-width="1" />
+            </pattern>
+          </defs>
+
+          <g id="map-viewport">
+            <rect x="-400" y="-400" width="1800" height="1400" fill="url(#oceanGrad)" />
+            <rect x="-400" y="-400" width="1800" height="1400" fill="url(#seaGrid)" />
+
+            <path d="M -50 370 Q 220 330 480 350 T 1050 310" fill="none" stroke="rgba(56, 189, 248, 0.12)" stroke-width="1.5" stroke-dasharray="5 5" />
+            <path d="M -50 260 Q 260 220 530 245 T 1050 200" fill="none" stroke="rgba(56, 189, 248, 0.09)" stroke-width="1.5" stroke-dasharray="4 6" />
+            <path d="M -50 140 Q 320 110 620 135 T 1050 110" fill="none" stroke="rgba(56, 189, 248, 0.07)" stroke-width="1.5" />
+
+            <text x="20" y="75" fill="rgba(148,163,184,0.35)" font-family="JetBrains Mono" font-size="10">06°01'00"S · TELUK BANTEN (ZONA BAGAN TANCAP)</text>
+            <text x="20" y="210" fill="rgba(148,163,184,0.28)" font-family="JetBrains Mono" font-size="10">06°02'00"S · Kedalaman 8–12 m</text>
+            <text x="20" y="340" fill="rgba(148,163,184,0.28)" font-family="JetBrains Mono" font-size="10">06°03'00"S · Alur Pelayaran Karangantu</text>
+            <text x="820" y="75" fill="rgba(148,163,184,0.3)" font-family="JetBrains Mono" font-size="10">106°10'00"E</text>
+
+            <path d="M -100 450 C 120 435, 240 465, 380 438 C 460 422, 540 420, 620 442 C 740 475, 880 435, 1100 455 L 1100 660 L -100 660 Z" fill="#152236" stroke="#2D4263" stroke-width="2" />
+            <path d="M -100 462 C 120 448, 240 478, 380 450 C 460 434, 540 432, 620 454 C 740 487, 880 447, 1100 467" fill="none" stroke="rgba(56, 189, 248, 0.18)" stroke-width="2" />
+
+            <rect x="468" y="388" width="64" height="52" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.5" />
+            <line x1="480" y1="396" x2="520" y2="396" stroke="#334155" stroke-width="2" />
+            <line x1="480" y1="406" x2="520" y2="406" stroke="#334155" stroke-width="2" />
+            <line x1="480" y1="416" x2="520" y2="416" stroke="#334155" stroke-width="2" />
+
+            <text x="500" y="476" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="700" letter-spacing="1.2">PPN KARANGANTU · KOTA SERANG</text>
+            <text x="180" y="495" fill="#64748B" font-size="10">Dermaga Nelayan</text>
+            <text x="760" y="495" fill="#64748B" font-size="10">Area TPI &amp; Koperasi</text>
+
+            <g id="map-links"></g>
+
+            <g id="hub-pin" class="cursor-pointer" transform="translate(500, 412)">
+              <circle r="24" fill="rgba(245, 158, 11, 0.16)" class="animate-pulse-ring" />
+              <rect x="-18" y="-18" width="36" height="36" rx="10" fill="#0F172A" stroke="#F59E0B" stroke-width="2.2" />
+              <path d="M-8 -4 L8 -4 L10 6 L-10 6 Z" fill="#F59E0B" opacity="0.9" />
+              <line x1="0" y1="-4" x2="0" y2="6" stroke="#0F172A" stroke-width="1.2" />
+              <line x1="-9" y1="1" x2="9" y2="1" stroke="#0F172A" stroke-width="1.2" />
+              <rect x="8" y="-24" width="34" height="17" rx="8.5" fill="#10B981" stroke="#0B1320" stroke-width="1.5" />
+              <text id="hub-pin-count" x="25" y="-12.5" text-anchor="middle" fill="#052E16" font-family="JetBrains Mono" font-size="10" font-weight="800">5/10</text>
+              <text x="0" y="32" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="700">Solar Charging Hub</text>
+            </g>
+
+            <g id="map-pins"></g>
+          </g>
+        </svg>
+
+        <div class="absolute bottom-3 left-3 z-20 glass rounded-xl px-3 py-2 text-[11px] text-slate-300 max-w-xs sm:max-w-md">
+          <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow shadow-sky-400/60"></span><span>Bagan terdaftar (contoh)</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span><span>Di slot rak hub</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span>Anomali / perlu cek</span></span>
+          </div>
+        </div>
+
+        <div class="absolute bottom-3 right-3 z-20 glass rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-[11px] font-mono text-slate-400">
+          <span class="text-sky-400 font-bold">U ↑</span>
+          <span>6,038°S, 106,162°E</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button data-tab="rack" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 transition">🔋 Rak Hub 10-Slot &amp; PLTS 4,5 kWp</button>
+      <button data-tab="diag" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white transition">🩺 Diagnostik Baterai 8S</button>
+      <button data-tab="impact" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white transition">🌿 Tagihan &amp; Dampak CO₂</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <section id="tab-rack" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">Rak Isi Ulang 10-Slot
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">29,2 V · 10 A / slot</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Klik slot untuk inspeksi detail sel 8S</p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="flex items-center gap-1 text-emerald-400"><i class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></i>Siap</span>
+            <span class="flex items-center gap-1 text-sky-400"><i class="w-2 h-2 rounded-full bg-sky-400 inline-block"></i>Mengisi</span>
+            <span class="flex items-center gap-1 text-slate-400"><i class="w-2 h-2 rounded-full bg-slate-500 inline-block"></i>Di Laut</span>
+            <span class="flex items-center gap-1 text-rose-400"><i class="w-2 h-2 rounded-full bg-rose-500 inline-block"></i>Cek</span>
+          </div>
+        </div>
+
+        <div id="rack-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+
+        <div class="mt-5 pt-4 border-t border-slate-800">
+          <div class="text-xs font-semibold text-slate-300 mb-3 flex items-center justify-between">
+            <span>Aliran Daya Hub (simulasi)</span>
+            <span id="power-flow-status" class="font-mono text-amber-400">PV: 2,85 kW → Charger: 0,58 kW</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 items-center text-center">
+            <div class="p-3 rounded-xl bg-ocean-900/90 border border-amber-500/30">
+              <div class="text-lg">☀️</div>
+              <div class="text-[11px] font-bold text-amber-300 mt-1">PLTS Atap 4,5 kWp</div>
+              <div id="flow-pv-val" class="font-mono text-xs text-white font-bold mt-0.5">2,85 kW</div>
+            </div>
+            <div class="p-3 rounded-xl bg-ocean-900/90 border border-sky-500/30 relative">
+              <div class="text-lg">⚡</div>
+              <div class="text-[11px] font-bold text-sky-300 mt-1">Inverter Hybrid 5 kW</div>
+              <div id="flow-pln-val" class="font-mono text-[11px] text-slate-300 mt-0.5">PLN: 0,00 kW</div>
+            </div>
+            <div class="p-3 rounded-xl bg-ocean-900/90 border border-emerald-500/30">
+              <div class="text-lg">🔋</div>
+              <div class="text-[11px] font-bold text-emerald-300 mt-1">Charger 290 W/slot</div>
+              <div id="flow-chg-val" class="font-mono text-xs text-white font-bold mt-0.5">2 Slot Aktif</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-white">Optimasi Pengisian PLTS</h2>
+              <p id="pv-subtitle" class="text-xs text-slate-400 mt-0.5">Hari Cerah (PSH 4 jam · Produksi 13,5 kWh)</p>
+            </div>
+            <span class="font-mono text-[11px] px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">PLN Rp1.444,70/kWh</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-ocean-900 border border-slate-800 mb-4">
+            <button id="btn-mode-follow" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition text-left">
+              <div>Ikut Kurva PV</div>
+              <div id="cost-follow-label" class="font-mono text-[10px] text-emerald-400 mt-0.5">PLN: Rp2.325/hari</div>
+            </button>
+            <button id="btn-mode-fixed" class="px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-left">
+              <div>Semua Nyala 09.00</div>
+              <div id="cost-fixed-label" class="font-mono text-[10px] text-rose-400 mt-0.5">PLN: Rp7.339/hari</div>
+            </button>
+          </div>
+
+          <div class="bg-ocean-900/80 rounded-xl p-3 border border-slate-800">
+            <svg id="pv-chart" viewBox="0 0 420 190" class="w-full h-44"></svg>
+            <div class="flex items-center justify-center gap-4 mt-2 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm bg-amber-400 inline-block"></span>Produksi panel (kWh)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span>Daya isi charger (kWh)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div class="p-2.5 rounded-xl bg-ocean-900/90 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">Surya langsung</div>
+            <div id="stat-pv-direct" class="font-mono text-sm font-bold text-amber-400 mt-0.5">10,62 kWh</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-ocean-900/90 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">Ambil dari PLN</div>
+            <div id="stat-pln-grid" class="font-mono text-sm font-bold text-sky-300 mt-0.5">1,61 kWh</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-ocean-900/90 border border-slate-800 text-center">
+            <div class="text-[10px] text-slate-400">Biaya PLN/hari</div>
+            <div id="stat-pln-cost" class="font-mono text-sm font-bold text-emerald-400 mt-0.5">Rp2.325</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="tab-diag" class="tab-panel hidden glass rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Diagnostik Telemetri Baterai 8S LiFePO4</h2>
+          <p class="text-xs text-slate-400">Batas aman: 2,50–3,65 V/sel · ΔV ≤ 50 mV · suhu &lt; 45 °C saat isi, &lt; 55 °C saat pakai</p>
+        </div>
+        <span class="text-xs font-mono text-slate-400">ESP32 UART → WiFi hub → MQTT (simulasi)</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px]">
+              <th class="py-2.5 px-3">Unit</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 px-3">Lokasi / nelayan</th>
+              <th class="py-2.5 px-3">SoC</th><th class="py-2.5 px-3">Tegangan</th><th class="py-2.5 px-3">ΔV sel</th>
+              <th class="py-2.5 px-3">Suhu NTC</th><th class="py-2.5 px-3">Siklus</th><th class="py-2.5 px-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="diag-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="tab-impact" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Pendapatan sewa minggu ini</div>
+          <div id="impact-revenue" class="font-mono text-2xl font-extrabold text-emerald-400 mt-1">Rp675.000</div>
+          <div class="text-[11px] text-slate-400 mt-1"><span id="impact-nights" class="font-mono text-slate-200">27</span> malam sewa × Rp25.000</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-xs text-slate-400">BBM genset dihemat</div>
+          <div id="impact-fuel" class="font-mono text-2xl font-extrabold text-sky-400 mt-1">145,8 L</div>
+          <div class="text-[11px] text-slate-400 mt-1">Asumsi 5,4 L/malam (genset 900 W)</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Hemat bersih nelayan</div>
+          <div id="impact-savings" class="font-mono text-2xl font-extrabold text-amber-400 mt-1">Rp783.000</div>
+          <div class="text-[11px] text-slate-400 mt-1">Rp29.000/malam vs BBM Rp54.000</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Emisi CO₂ dihindari</div>
+          <div id="impact-co2" class="font-mono text-2xl font-extrabold text-teal-400 mt-1">342,9 kg</div>
+          <div class="text-[11px] text-slate-400 mt-1">12,7 kg CO₂/malam (faktor 2,348 kg/L)</div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Rekap tagihan mingguan anggota koperasi</h2>
+            <p class="text-xs text-slate-400">Pelunasan tunai, QRIS, atau potong hasil lelang ikan TPI Karangantu</p>
+          </div>
+          <button id="btn-wa-preview-top" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition">
+            <span>💬</span><span>Pratinjau pesan WhatsApp</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px]">
+                <th class="py-2.5 px-3">Nelayan &amp; bagan</th><th class="py-2.5 px-3">ID anggota</th><th class="py-2.5 px-3">Malam sewa</th>
+                <th class="py-2.5 px-3">Tagihan (Rp25rb)</th><th class="py-2.5 px-3">BBM dihemat</th><th class="py-2.5 px-3 text-right">Notifikasi</th>
+              </tr>
+            </thead>
+            <tbody id="billing-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- INSPEKSI -->
+  <aside id="inspect-panel" class="fixed top-0 right-0 z-50 h-full w-full sm:w-[420px] glass-strong border-l border-slate-700/80 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span id="insp-id" class="font-mono text-lg font-extrabold text-white">TB-01</span>
+        <span id="insp-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">Dipinjam</span>
+      </div>
+      <button id="btn-close-inspect" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div id="insp-body" class="flex-1 overflow-y-auto p-4 space-y-4">
+      <div class="p-3.5 rounded-xl bg-ocean-900/90 border border-slate-800 space-y-2 text-xs">
+        <div class="flex justify-between gap-3"><span class="text-slate-400">Nelayan / lokasi</span><span id="insp-location" class="font-semibold text-white text-right">-</span></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-400">Koordinat &amp; jarak</span><span id="insp-coord" class="font-mono text-sky-300 text-right">-</span></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-400">Keluar / sync WiFi</span><span id="insp-sync" class="font-mono text-slate-300 text-right">-</span></div>
+      </div>
+
+      <div id="insp-alert-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 flex items-start gap-2.5">
+        <span class="text-base">⚠️</span>
+        <div>
+          <div class="font-bold text-rose-300">Peringatan BMS / NTC</div>
+          <div id="insp-alert-msg" class="mt-0.5 text-rose-200/90"></div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-ocean-900/90 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white">Baterai LiFePO4 8S</span>
+          <span class="font-mono text-[11px] text-slate-400">25,6 V · 60 Ah · 1.536 Wh</span>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-400">Sisa kapasitas (SoC)</span>
+            <span id="insp-soc-text" class="font-mono font-bold text-sky-400">78%</span>
+          </div>
+          <div class="relative h-3.5 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div id="insp-soc-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 78%"></div>
+            <div class="absolute top-0 bottom-0 left-[20%] w-0.5 bg-rose-400 z-10" title="Batas lulus 20%"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1"><span>0%</span><span class="text-rose-400">Batas 20%</span><span>100%</span></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-center"><div class="text-[10px] text-slate-400">Tegangan</div><div id="insp-volt" class="font-mono text-sm font-bold text-white">26,34 V</div></div>
+          <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-center"><div class="text-[10px] text-slate-400">Suhu NTC</div><div id="insp-temp" class="font-mono text-sm font-bold text-emerald-400">34,2 °C</div></div>
+          <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-center"><div class="text-[10px] text-slate-400">Siklus</div><div id="insp-cycles" class="font-mono text-sm font-bold text-slate-200">42</div></div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-ocean-900/90 border border-slate-800">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold text-white">Tegangan 8 sel seri</span>
+          <span id="insp-delta-v" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">ΔV: 14 mV</span>
+        </div>
+        <div id="insp-cells" class="grid grid-cols-8 gap-1.5 items-end h-24 pt-2"></div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-ocean-900/90 border border-slate-800">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-white">Profil peredupan &amp; proyeksi SoC</span>
+          <span class="font-mono text-[10px] text-sky-400">19.00–04.00 (±28%)</span>
+        </div>
+        <svg id="insp-dimming-chart" viewBox="0 0 340 130" class="w-full h-32"></svg>
+        <div class="grid grid-cols-3 gap-1 mt-2 text-center text-[10px] font-mono text-slate-400">
+          <div class="bg-slate-900/80 py-1 rounded">19–22: 100% (164 W)</div>
+          <div class="bg-slate-900/80 py-1 rounded">22–01: 75% (123 W)</div>
+          <div class="bg-slate-900/80 py-1 rounded">01–04: 50% (82 W)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-800 grid grid-cols-2 gap-2.5">
+      <button id="btn-insp-toggle-check" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">Tandai perlu cek</button>
+      <button id="btn-insp-qr-action" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">Proses QR</button>
+    </div>
+  </aside>
+
+  <!-- MODAL QR -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-strong rounded-2xl w-full max-w-md border border-slate-700/80 shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>📷</span><span>Simulator scan QR</span></h3>
+        <button id="btn-close-qr" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-ocean-900 border border-slate-800">
+          <button id="qr-tab-out" class="py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition">Pinjam keluar</button>
+          <button id="qr-tab-in" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Kembali &amp; sync WiFi</button>
+        </div>
+        <div id="qr-form-out" class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Pilih paket berstatus <span class="text-emerald-400 font-semibold">Siap</span></label>
+            <select id="qr-select-unit-out" class="w-full bg-ocean-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Scan kartu anggota nelayan</label>
+            <select id="qr-select-fisherman" class="w-full bg-ocean-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+          </div>
+          <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20 text-[11px] text-sky-200">Paket berpindah dari rak hub ke peta dengan status Dipinjam.</div>
+          <button id="btn-submit-qr-out" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-bold shadow-lg shadow-sky-500/20 transition">Konfirmasi pinjam keluar</button>
+        </div>
+        <div id="qr-form-in" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Pilih paket berstatus <span class="text-sky-400 font-semibold">Dipinjam</span></label>
+            <select id="qr-select-unit-in" class="w-full bg-ocean-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-200 space-y-1">
+            <div>✓ Log ESP32 tersinkronisasi (simulasi)</div>
+            <div>✓ Paket masuk slot rak dengan status <b>Mengisi</b></div>
+            <div>✓ Tagihan nelayan bertambah <b>+Rp25.000</b></div>
+          </div>
+          <button id="btn-submit-qr-in" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20 transition">Konfirmasi kembali &amp; sync WiFi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL WA -->
+  <div id="wa-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-strong rounded-2xl w-full max-w-md border border-slate-700/80 shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-emerald-950/50">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">💬</span>
+          <div>
+            <div class="text-sm font-bold text-white">Pratinjau WhatsApp mingguan</div>
+            <div class="text-[11px] text-emerald-400">Dibuat otomatis dari data sewa</div>
+          </div>
+        </div>
+        <button id="btn-close-wa" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="bg-[#0B141A] p-4 rounded-xl border border-slate-800">
+          <pre id="wa-message-text" class="whitespace-pre-wrap font-sans text-xs text-slate-100 leading-relaxed bg-[#005C4B] p-3.5 rounded-xl rounded-tl-none shadow"></pre>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="btn-copy-wa" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Salin pesan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  </div>
+<script>
+    // DATA CONTOH: nama, nomor bagan, dan koordinat fiktif untuk tampilan prototipe.
+    const FISHERMEN = [
+      { id: 'NL-01', name: 'Pak Hendra', bagan: 'Bagan Tancap #04', x: 250, y: 185, coord: '06°02\'10"S, 106°08\'20"E', dist: '2,1 km', nights: 5 },
+      { id: 'NL-02', name: 'Pak Udin', bagan: 'Bagan Tancap #07', x: 430, y: 135, coord: '06°01\'40"S, 106°09\'15"E', dist: '2,8 km', nights: 6 },
+      { id: 'NL-03', name: 'Pak Soleh', bagan: 'Bagan Tancap #11', x: 640, y: 165, coord: '06°01\'55"S, 106°10\'05"E', dist: '2,4 km', nights: 4 },
+      { id: 'NL-04', name: 'Pak Rahmat', bagan: 'Bagan Tancap #02', x: 785, y: 245, coord: '06°02\'30"S, 106°10\'50"E', dist: '1,9 km', nights: 5 },
+      { id: 'NL-05', name: 'Pak Maman', bagan: 'Bagan Tancap #09', x: 330, y: 275, coord: '06°02\'45"S, 106°08\'55"E', dist: '1,4 km', nights: 4 },
+      { id: 'NL-06', name: 'Pak Dedi', bagan: 'Bagan Tancap #14', x: 560, y: 260, coord: '06°02\'40"S, 106°09\'45"E', dist: '1,6 km', nights: 3 },
+      { id: 'NL-07', name: 'Pak Agus', bagan: 'Bagan Tancap #05', x: 185, y: 295, coord: '06°02\'55"S, 106°08\'05"E', dist: '2,2 km', nights: 0 }
+    ];
+
+    function genCells(base, spread) {
+      return Array.from({ length: 8 }, (_, i) => +(base + (i % 2 === 0 ? spread / 2 : -spread / 2) + (Math.random() * 0.004 - 0.002)).toFixed(3));
+    }
+
+    let units = [
+      { id: 'TB-01', slot: 1, status: 'Dipinjam', fishermanId: 'NL-01', soc: 74, temp: 33.8, cycles: 42, lastSync: 'Keluar 17.05 WIB', cells: genCells(3.29, 0.012), alertMsg: '' },
+      { id: 'TB-02', slot: 2, status: 'Siap', fishermanId: null, soc: 100, temp: 31.2, cycles: 38, lastSync: 'Sync 06.12 WIB', cells: genCells(3.41, 0.010), alertMsg: '' },
+      { id: 'TB-03', slot: 3, status: 'Dipinjam', fishermanId: 'NL-02', soc: 68, temp: 34.5, cycles: 51, lastSync: 'Keluar 17.12 WIB', cells: genCells(3.28, 0.015), alertMsg: '' },
+      { id: 'TB-04', slot: 4, status: 'Mengisi', fishermanId: null, soc: 64, temp: 37.4, cycles: 44, lastSync: 'Sync 06.05 WIB', cells: genCells(3.35, 0.014), alertMsg: '' },
+      { id: 'TB-05', slot: 5, status: 'Dipinjam', fishermanId: 'NL-03', soc: 79, temp: 33.1, cycles: 29, lastSync: 'Keluar 17.18 WIB', cells: genCells(3.31, 0.011), alertMsg: '' },
+      { id: 'TB-06', slot: 6, status: 'Siap', fishermanId: null, soc: 100, temp: 30.8, cycles: 35, lastSync: 'Sync 06.20 WIB', cells: genCells(3.40, 0.009), alertMsg: '' },
+      { id: 'TB-07', slot: 7, status: 'Dipinjam', fishermanId: 'NL-04', soc: 71, temp: 34.0, cycles: 47, lastSync: 'Keluar 17.02 WIB', cells: genCells(3.29, 0.016), alertMsg: '' },
+      { id: 'TB-08', slot: 8, status: 'Perlu Cek', fishermanId: null, soc: 82, temp: 46.8, cycles: 63, lastSync: 'Sync 10.45 WIB', cells: [3.38, 3.39, 3.32, 3.39, 3.38, 3.37, 3.39, 3.38], alertMsg: 'Suhu NTC 46,8 °C (di atas 45 °C saat isi) dan ΔV sel 70 mV (di atas 50 mV). Perlu penyeimbangan di hub.' },
+      { id: 'TB-09', slot: 9, status: 'Dipinjam', fishermanId: 'NL-05', soc: 76, temp: 33.4, cycles: 40, lastSync: 'Keluar 17.25 WIB', cells: genCells(3.30, 0.013), alertMsg: '' },
+      { id: 'TB-10', slot: 10, status: 'Mengisi', fishermanId: null, soc: 52, temp: 36.9, cycles: 33, lastSync: 'Sync 06.18 WIB', cells: genCells(3.34, 0.015), alertMsg: '' }
+    ];
+
+    const state = {
+      timeMode: 'day', weather: 'cerah', pvMode: 'follow', nightStage: 0,
+      mapFilter: 'all', searchQuery: '', selectedUnitId: null,
+      zoom: 1, panX: 0, panY: 0, isPanning: false, startX: 0, startY: 0
+    };
+
+    const fmtRp = (num) => 'Rp' + Math.round(num).toLocaleString('id-ID');
+    const getFisherman = (id) => FISHERMEN.find(f => f.id === id);
+
+    function calcPackMetrics(unit) {
+      const sum = unit.cells.reduce((a, b) => a + b, 0);
+      const min = Math.min(...unit.cells);
+      const max = Math.max(...unit.cells);
+      return { voltage: sum.toFixed(2), min, max, deltaMv: Math.round((max - min) * 1000) };
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'border-sky-500/40 bg-ocean-900/95 text-sky-200',
+        success: 'border-emerald-500/40 bg-ocean-900/95 text-emerald-200',
+        alert: 'border-rose-500/40 bg-ocean-900/95 text-rose-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function renderKPIs() {
+      const counts = { 'Siap': 0, 'Dipinjam': 0, 'Mengisi': 0, 'Perlu Cek': 0 };
+      units.forEach(u => counts[u.status]++);
+      document.getElementById('count-siap').textContent = counts['Siap'];
+      document.getElementById('count-dipinjam').textContent = counts['Dipinjam'];
+      document.getElementById('count-mengisi').textContent = counts['Mengisi'];
+      document.getElementById('count-cek').textContent = counts['Perlu Cek'];
+      const inHub = counts['Siap'] + counts['Mengisi'] + counts['Perlu Cek'];
+      document.getElementById('hub-pin-count').textContent = `${inHub}/10`;
+      document.getElementById('alert-ping').style.display = counts['Perlu Cek'] > 0 ? 'inline-flex' : 'none';
+    }
+
+    function renderMap() {
+      const pinsGroup = document.getElementById('map-pins');
+      const linksGroup = document.getElementById('map-links');
+      pinsGroup.innerHTML = '';
+      linksGroup.innerHTML = '';
+
+      const isNight = state.timeMode === 'night';
+      document.getElementById('ocean-stop-1').setAttribute('stop-color', isNight ? '#040B18' : '#0A1E36');
+      document.getElementById('ocean-stop-2').setAttribute('stop-color', isNight ? '#071429' : '#0D2847');
+      document.getElementById('ocean-stop-3').setAttribute('stop-color', isNight ? '#0B1D3A' : '#113257');
+
+      const stageLabels = ['100% · 150 W', '75% · 112 W', '50% · 75 W'];
+      const stageGlowRadius = [48, 38, 28];
+      const query = state.searchQuery.trim().toLowerCase();
+
+      units.forEach(u => {
+        if (u.status !== 'Dipinjam') return;
+        const f = getFisherman(u.fishermanId);
+        if (!f) return;
+        if (state.mapFilter !== 'all' && state.mapFilter !== u.status) return;
+        if (query && !u.id.toLowerCase().includes(query) && !f.name.toLowerCase().includes(query) && !f.bagan.toLowerCase().includes(query)) return;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', 500); line.setAttribute('y1', 412);
+        line.setAttribute('x2', f.x); line.setAttribute('y2', f.y);
+        line.setAttribute('stroke', isNight ? 'rgba(56, 189, 248, 0.22)' : 'rgba(148, 163, 184, 0.16)');
+        line.setAttribute('stroke-width', '1.2');
+        line.setAttribute('stroke-dasharray', '4 4');
+        linksGroup.appendChild(line);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${f.x}, ${f.y})`);
+        g.setAttribute('class', 'cursor-pointer');
+        g.addEventListener('click', (e) => { e.stopPropagation(); openInspectPanel(u.id); });
+
+        if (isNight) {
+          const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          glow.setAttribute('r', stageGlowRadius[state.nightStage]);
+          glow.setAttribute('fill', 'url(#ledGlow)');
+          g.appendChild(glow);
+        }
+        if (state.selectedUnitId === u.id) {
+          const selRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          selRing.setAttribute('r', '20'); selRing.setAttribute('fill', 'none');
+          selRing.setAttribute('stroke', '#38BDF8'); selRing.setAttribute('stroke-width', '2');
+          selRing.setAttribute('stroke-dasharray', '4 3');
+          g.appendChild(selRing);
+        }
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', '13'); circle.setAttribute('fill', '#0B1320');
+        circle.setAttribute('stroke', '#38BDF8'); circle.setAttribute('stroke-width', '2.4');
+        g.appendChild(circle);
+
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('r', '4.5'); dot.setAttribute('fill', '#38BDF8');
+        g.appendChild(dot);
+
+        const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        labelBg.setAttribute('x', '-44'); labelBg.setAttribute('y', '17');
+        labelBg.setAttribute('width', '88'); labelBg.setAttribute('height', isNight ? '30' : '20');
+        labelBg.setAttribute('rx', '6'); labelBg.setAttribute('fill', 'rgba(11, 19, 32, 0.88)');
+        labelBg.setAttribute('stroke', 'rgba(56, 189, 248, 0.35)'); labelBg.setAttribute('stroke-width', '1');
+        g.appendChild(labelBg);
+
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', '0'); txt.setAttribute('y', '30');
+        txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', '#E2E8F0');
+        txt.setAttribute('font-size', '10'); txt.setAttribute('font-weight', '700');
+        txt.textContent = `${u.id} · ${f.name.replace('Pak ', '')}`;
+        g.appendChild(txt);
+
+        if (isNight) {
+          const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          sub.setAttribute('x', '0'); sub.setAttribute('y', '42');
+          sub.setAttribute('text-anchor', 'middle'); sub.setAttribute('fill', '#38BDF8');
+          sub.setAttribute('font-family', 'JetBrains Mono'); sub.setAttribute('font-size', '8.5');
+          sub.textContent = stageLabels[state.nightStage];
+          g.appendChild(sub);
+        }
+        pinsGroup.appendChild(g);
+      });
+    }
+
+    function applyMapTransform() {
+      document.getElementById('map-viewport').setAttribute('transform', `translate(${state.panX}, ${state.panY}) scale(${state.zoom})`);
+    }
+
+    function renderRack() {
+      const grid = document.getElementById('rack-grid');
+      grid.innerHTML = '';
+      let chargingCount = 0;
+
+      units.forEach(u => {
+        if (u.status === 'Mengisi') chargingCount++;
+        const styles = {
+          'Siap':      { border: 'border-emerald-500/60', edge: 'bg-emerald-400', text: 'text-emerald-400', bg: 'bg-ocean-900/90' },
+          'Mengisi':   { border: 'border-sky-500/60',     edge: 'bg-sky-400',     text: 'text-sky-400',     bg: 'bg-ocean-900/90' },
+          'Dipinjam':  { border: 'border-slate-700/60',   edge: 'bg-slate-600',   text: 'text-slate-400',   bg: 'bg-ocean-950/60 opacity-75' },
+          'Perlu Cek': { border: 'border-rose-500/80',    edge: 'bg-rose-500',    text: 'text-rose-400',    bg: 'bg-rose-950/25' }
+        }[u.status];
+
+        const card = document.createElement('button');
+        card.className = `relative text-left p-3 rounded-xl border ${styles.border} ${styles.bg} hover:scale-[1.02] transition overflow-hidden flex flex-col justify-between min-h-[96px]`;
+        card.onclick = () => openInspectPanel(u.id);
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="font-mono text-[10px] text-slate-500">SLOT ${String(u.slot).padStart(2, '0')}</span>
+            <span class="font-mono text-xs font-bold text-white">${u.id}</span>
+          </div>
+          <div class="my-1.5">
+            <div class="text-[11px] font-bold ${styles.text}">${u.status === 'Dipinjam' ? 'Di laut' : u.status}</div>
+            <div class="font-mono text-[11px] text-slate-300 mt-0.5">${u.status === 'Dipinjam' ? 'Bagan aktif' : `SoC ${u.soc}% · ${u.temp}°C`}</div>
+          </div>
+          <div class="w-full h-1.5 rounded-full ${styles.edge} mt-1"></div>`;
+        grid.appendChild(card);
+      });
+
+      const isDay = state.timeMode === 'day';
+      const pvKw = !isDay ? 0 : (state.weather === 'cerah' ? 2.85 : 1.35);
+      const chgKw = +(chargingCount * 0.29).toFixed(2);
+      const plnKw = Math.max(0, +(chgKw - pvKw).toFixed(2));
+      document.getElementById('flow-pv-val').textContent = `${pvKw.toFixed(2).replace('.', ',')} kW`;
+      document.getElementById('flow-pln-val').textContent = `PLN: ${plnKw.toFixed(2).replace('.', ',')} kW`;
+      document.getElementById('flow-chg-val').textContent = `${chargingCount} slot (${chgKw.toFixed(2).replace('.', ',')} kW)`;
+      document.getElementById('power-flow-status').textContent = `PV: ${pvKw.toFixed(2).replace('.', ',')} kW → Charger: ${chgKw.toFixed(2).replace('.', ',')} kW`;
+    }
+
+    function renderPVChart() {
+      const svg = document.getElementById('pv-chart');
+      const isCerah = state.weather === 'cerah';
+      const isFollow = state.pvMode === 'follow';
+
+      const pvCerah = [0.22, 0.68, 1.08, 1.40, 1.62, 1.75, 1.75, 1.62, 1.40, 1.08, 0.68, 0.22, 0];
+      const pvData = isCerah ? pvCerah : pvCerah.map(v => +(v * 0.5).toFixed(2));
+      const chgFollow = isCerah
+        ? [0, 0, 1.08, 1.40, 1.62, 1.75, 1.75, 1.62, 1.40, 0, 0, 0, 0]
+        : [0, 0, 0.54, 0.70, 0.81, 0.87, 0.87, 0.81, 0.70, 0, 0, 0, 0];
+      const chgFixed = [0, 0, 0, 2.9, 2.9, 2.9, 2.9, 0.6, 0, 0, 0, 0, 0];
+      const chgData = isFollow ? chgFollow : chgFixed;
+
+      let direct, pln, cost;
+      if (isCerah && isFollow) { direct = '10,62 kWh'; pln = '1,61 kWh'; cost = 'Rp2.325'; }
+      else if (isCerah && !isFollow) { direct = '7,15 kWh'; pln = '5,08 kWh'; cost = 'Rp7.339'; }
+      else if (!isCerah && isFollow) { direct = '5,31 kWh'; pln = '6,92 kWh'; cost = 'Rp9.996'; }
+      else { direct = '3,95 kWh'; pln = '8,28 kWh'; cost = 'Rp11.962'; }
+
+      document.getElementById('pv-subtitle').textContent = isCerah
+        ? 'Hari cerah (PSH 4 jam · produksi 13,5 kWh)'
+        : 'Hari mendung (PSH 2 jam · produksi 6,8 kWh)';
+      document.getElementById('stat-pv-direct').textContent = direct;
+      document.getElementById('stat-pln-grid').textContent = pln;
+      document.getElementById('stat-pln-cost').textContent = cost;
+      document.getElementById('cost-follow-label').textContent = isCerah ? 'PLN: Rp2.325/hari' : 'PLN: Rp9.996/hari';
+      document.getElementById('cost-fixed-label').textContent = isCerah ? 'PLN: Rp7.339/hari' : 'PLN: Rp11.962/hari';
+
+      const maxY = 3.0, w = 420, h = 190, padL = 32, padB = 24, padT = 14, padR = 12;
+      const plotW = w - padL - padR, plotH = h - padT - padB, barW = plotW / 13 - 4;
+      let html = '';
+      [0, 1, 2, 3].forEach(val => {
+        const y = padT + plotH - (val / maxY) * plotH;
+        html += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-width="1" />`;
+        html += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748B" font-family="JetBrains Mono" font-size="9">${val}</text>`;
+      });
+      const linePoints = [];
+      pvData.forEach((v, i) => {
+        const x = padL + i * (plotW / 13) + 2;
+        const barH = (v / maxY) * plotH, y = padT + plotH - barH;
+        html += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="3" fill="#F59E0B" opacity="0.82" />`;
+        if (i % 2 === 0) html += `<text x="${x + barW / 2}" y="${h - 6}" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="9">${String(6 + i).padStart(2, '0')}</text>`;
+        const cy = padT + plotH - (chgData[i] / maxY) * plotH;
+        linePoints.push(`${x + barW / 2},${cy}`);
+      });
+      html += `<polyline points="${linePoints.join(' ')}" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linejoin="round" />`;
+      svg.innerHTML = html;
+    }
+
+    function renderDiagnostics() {
+      const tbody = document.getElementById('diag-tbody');
+      tbody.innerHTML = '';
+      units.forEach(u => {
+        const m = calcPackMetrics(u);
+        const f = u.fishermanId ? getFisherman(u.fishermanId) : null;
+        const badgeClass = {
+          'Siap': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+          'Dipinjam': 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+          'Mengisi': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+          'Perlu Cek': 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+        }[u.status];
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-mono font-bold text-white">${u.id}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">${u.status}</span></td>
+          <td class="py-2.5 px-3 text-slate-300">${f ? `${f.name} (${f.bagan})` : `Rak hub slot ${String(u.slot).padStart(2, '0')}`}</td>
+          <td class="py-2.5 px-3 font-mono font-semibold ${u.soc < 25 ? 'text-rose-400' : 'text-sky-300'}">${u.soc}%</td>
+          <td class="py-2.5 px-3 font-mono text-slate-200">${m.voltage.replace('.', ',')} V</td>
+          <td class="py-2.5 px-3 font-mono font-semibold ${m.deltaMv > 50 ? 'text-rose-400' : 'text-emerald-400'}">${m.deltaMv} mV</td>
+          <td class="py-2.5 px-3 font-mono font-semibold ${u.temp > 45 ? 'text-rose-400' : 'text-slate-200'}">${u.temp.toFixed(1).replace('.', ',')} °C</td>
+          <td class="py-2.5 px-3 font-mono text-slate-400">${u.cycles}</td>
+          <td class="py-2.5 px-3 text-right"><button onclick="openInspectPanel('${u.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-slate-200 font-semibold transition">Inspeksi</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderBillingAndImpact() {
+      const totalNights = FISHERMEN.reduce((acc, f) => acc + f.nights, 0);
+      document.getElementById('impact-revenue').textContent = fmtRp(totalNights * 25000);
+      document.getElementById('impact-nights').textContent = totalNights;
+      document.getElementById('impact-fuel').textContent = `${(totalNights * 5.4).toFixed(1).replace('.', ',')} L`;
+      document.getElementById('impact-savings').textContent = fmtRp(totalNights * 29000);
+      document.getElementById('impact-co2').textContent = `${(totalNights * 12.7).toFixed(1).replace('.', ',')} kg`;
+
+      const tbody = document.getElementById('billing-tbody');
+      tbody.innerHTML = '';
+      FISHERMEN.forEach(f => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3"><div class="font-semibold text-white">${f.name}</div><div class="text-[11px] text-slate-400">${f.bagan}</div></td>
+          <td class="py-2.5 px-3 font-mono text-slate-300">${f.id}</td>
+          <td class="py-2.5 px-3 font-mono text-white font-semibold">${f.nights} malam</td>
+          <td class="py-2.5 px-3 font-mono text-emerald-400 font-bold">${fmtRp(f.nights * 25000)}</td>
+          <td class="py-2.5 px-3 font-mono text-sky-300">${(f.nights * 5.4).toFixed(1).replace('.', ',')} L</td>
+          <td class="py-2.5 px-3 text-right"><button onclick="openWhatsAppModal('${f.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-semibold transition">Kirim WA</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openInspectPanel(unitId) {
+      const u = units.find(x => x.id === unitId);
+      if (!u) return;
+      state.selectedUnitId = unitId;
+      renderMap();
+
+      const m = calcPackMetrics(u);
+      const f = u.fishermanId ? getFisherman(u.fishermanId) : null;
+
+      document.getElementById('insp-id').textContent = u.id;
+      const badge = document.getElementById('insp-badge');
+      badge.textContent = u.status;
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' + ({
+        'Siap': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        'Dipinjam': 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+        'Mengisi': 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        'Perlu Cek': 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+      }[u.status]);
+
+      document.getElementById('insp-location').textContent = f ? `${f.name} · ${f.bagan}` : `Rak hub · slot ${String(u.slot).padStart(2, '0')}`;
+      document.getElementById('insp-coord').textContent = f ? `${f.coord} (${f.dist})` : 'Dermaga PPN Karangantu';
+      document.getElementById('insp-sync').textContent = u.lastSync;
+
+      const alertBox = document.getElementById('insp-alert-box');
+      if (u.status === 'Perlu Cek' || u.temp > 45 || m.deltaMv > 50) {
+        alertBox.classList.remove('hidden');
+        document.getElementById('insp-alert-msg').textContent = u.alertMsg || `Suhu ${u.temp} °C / ΔV ${m.deltaMv} mV melewati batas aman.`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      document.getElementById('insp-soc-text').textContent = `${u.soc}%`;
+      document.getElementById('insp-soc-bar').style.width = `${u.soc}%`;
+      document.getElementById('insp-volt').textContent = `${m.voltage.replace('.', ',')} V`;
+      const tempEl = document.getElementById('insp-temp');
+      tempEl.textContent = `${u.temp.toFixed(1).replace('.', ',')} °C`;
+      tempEl.className = `font-mono text-sm font-bold ${u.temp > 45 ? 'text-rose-400' : 'text-emerald-400'}`;
+      document.getElementById('insp-cycles').textContent = u.cycles;
+
+      const deltaEl = document.getElementById('insp-delta-v');
+      deltaEl.textContent = `ΔV: ${m.deltaMv} mV`;
+      deltaEl.className = `font-mono text-[11px] px-2 py-0.5 rounded-md ${m.deltaMv > 50 ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-400'}`;
+
+      const cellsContainer = document.getElementById('insp-cells');
+      cellsContainer.innerHTML = '';
+      u.cells.forEach((v, idx) => {
+        const pct = Math.max(10, Math.min(100, ((v - 2.5) / (3.65 - 2.5)) * 100));
+        const isOutlier = (m.max - v) * 1000 > 50;
+        cellsContainer.innerHTML += `
+          <div class="flex flex-col items-center h-full justify-end">
+            <span class="font-mono text-[8.5px] text-slate-400 mb-1">${v.toFixed(2)}</span>
+            <div class="w-full bg-slate-800 rounded-t-md h-14 flex items-end overflow-hidden">
+              <div class="w-full rounded-t-md ${isOutlier ? 'bg-rose-500' : 'bg-sky-400'}" style="height:${pct}%"></div>
+            </div>
+            <span class="font-mono text-[9px] text-slate-500 mt-1">S${idx + 1}</span>
+          </div>`;
+      });
+
+      renderDimmingChart();
+
+      const btnCheck = document.getElementById('btn-insp-toggle-check');
+      btnCheck.textContent = u.status === 'Perlu Cek' ? 'Selesai cek (siap)' : 'Tandai perlu cek';
+      btnCheck.onclick = () => toggleUnitCheck(u.id);
+
+      const btnQr = document.getElementById('btn-insp-qr-action');
+      if (u.status === 'Dipinjam') { btnQr.textContent = 'Proses kembali QR'; btnQr.onclick = () => openQRModal('in', u.id); }
+      else if (u.status === 'Siap') { btnQr.textContent = 'Pinjamkan via QR'; btnQr.onclick = () => openQRModal('out', u.id); }
+      else { btnQr.textContent = 'Selesai isi (siap)'; btnQr.onclick = () => markUnitReady(u.id); }
+
+      document.getElementById('inspect-panel').classList.remove('translate-x-full');
+    }
+
+    function renderDimmingChart() {
+      const svg = document.getElementById('insp-dimming-chart');
+      const socPts = [100, 89.3, 78.6, 68.0, 59.9, 51.9, 43.9, 38.5, 33.1, 27.8];
+      const w = 340, h = 130, padL = 28, padR = 12, padT = 12, padB = 20;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      let html = '';
+      const y20 = padT + plotH - (20 / 100) * plotH;
+      html += `<line x1="${padL}" y1="${y20}" x2="${w - padR}" y2="${y20}" stroke="#F43F5E" stroke-width="1" stroke-dasharray="3 3" />`;
+      html += `<text x="${padL + 4}" y="${y20 - 3}" fill="#F43F5E" font-size="8.5" font-family="JetBrains Mono">Batas 20%</text>`;
+      const coords = socPts.map((val, i) => [padL + (i / 9) * plotW, padT + plotH - (val / 100) * plotH]);
+      html += `<polyline points="${coords.map(c => c.join(',')).join(' ')}" fill="none" stroke="#38BDF8" stroke-width="2.4" />`;
+      const labels = ['19.00', '', '', '22.00', '', '', '01.00', '', '', '04.00'];
+      coords.forEach(([x, y], i) => {
+        if (i === 0 || i === 3 || i === 6 || i === 9) {
+          html += `<circle cx="${x}" cy="${y}" r="3.2" fill="#38BDF8" />`;
+          html += `<text x="${x}" y="${h - 4}" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="8.5">${labels[i]}</text>`;
+        }
+      });
+      svg.innerHTML = html;
+    }
+
+    function toggleUnitCheck(unitId) {
+      const u = units.find(x => x.id === unitId);
+      if (!u) return;
+      if (u.status === 'Perlu Cek') {
+        u.status = 'Siap'; u.temp = 31.5; u.cells = genCells(3.40, 0.010); u.alertMsg = '';
+        showToast(`${u.id} lolos pemeriksaan teknisi → Siap`, 'success');
+      } else {
+        u.status = 'Perlu Cek'; u.fishermanId = null;
+        u.alertMsg = 'Ditandai manual oleh operator untuk pemeriksaan fisik dan BMS.';
+        showToast(`${u.id} ditandai perlu cek`, 'alert');
+      }
+      refreshAll();
+      openInspectPanel(unitId);
+    }
+
+    function markUnitReady(unitId) {
+      const u = units.find(x => x.id === unitId);
+      if (!u) return;
+      u.status = 'Siap'; u.soc = 100; u.temp = 31.0; u.cells = genCells(3.41, 0.010);
+      showToast(`${u.id} selesai diisi penuh → Siap dipinjam`, 'success');
+      refreshAll();
+      openInspectPanel(unitId);
+    }
+
+    function openQRModal(mode = 'out', preselectUnitId = null) {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const selOut = document.getElementById('qr-select-unit-out');
+      const readyUnits = units.filter(u => u.status === 'Siap');
+      selOut.innerHTML = readyUnits.length
+        ? readyUnits.map(u => `<option value="${u.id}">${u.id} (slot ${u.slot} · SoC ${u.soc}%)</option>`).join('')
+        : '<option value="">Tidak ada paket siap</option>';
+
+      document.getElementById('qr-select-fisherman').innerHTML = FISHERMEN.map(f => `<option value="${f.id}">${f.id} · ${f.name} (${f.bagan})</option>`).join('');
+
+      const selIn = document.getElementById('qr-select-unit-in');
+      const borrowedUnits = units.filter(u => u.status === 'Dipinjam');
+      selIn.innerHTML = borrowedUnits.length
+        ? borrowedUnits.map(u => { const f = getFisherman(u.fishermanId); return `<option value="${u.id}">${u.id} · ${f ? f.name : ''}</option>`; }).join('')
+        : '<option value="">Tidak ada paket dipinjam</option>';
+
+      if (preselectUnitId) {
+        if (mode === 'out') selOut.value = preselectUnitId;
+        if (mode === 'in') selIn.value = preselectUnitId;
+      }
+      switchQRTab(mode);
+    }
+
+    function closeQRModal() { const m = document.getElementById('qr-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function switchQRTab(mode) {
+      const isOut = mode === 'out';
+      document.getElementById('qr-form-out').classList.toggle('hidden', !isOut);
+      document.getElementById('qr-form-in').classList.toggle('hidden', isOut);
+      document.getElementById('qr-tab-out').className = isOut
+        ? 'py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition'
+        : 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      document.getElementById('qr-tab-in').className = !isOut
+        ? 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition'
+        : 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+    }
+
+    function openWhatsAppModal(fishermanId = 'NL-01') {
+      const f = getFisherman(fishermanId) || FISHERMEN[0];
+      const msg =
+`Halo ${f.name} (${f.bagan}),
+Berikut ringkasan sewa TerangBagan minggu ini:
+
+• Jumlah melaut: ${f.nights} malam
+• Tagihan sewa: ${fmtRp(f.nights * 25000)} (Rp25.000/malam)
+• Perkiraan BBM dihemat: ${(f.nights * 5.4).toFixed(1).replace('.', ',')} liter
+• Hemat bersih vs genset: ${fmtRp(f.nights * 29000)}
+
+Pembayaran bisa tunai, QRIS, atau dipotong dari hasil lelang ikan di Koperasi PPN Karangantu. Terima kasih.`;
+      document.getElementById('wa-message-text').textContent = msg;
+      const modal = document.getElementById('wa-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function refreshAll() {
+      renderKPIs(); renderMap(); renderRack(); renderPVChart(); renderDiagnostics(); renderBillingAndImpact();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = btn.dataset.tab === tabName
+          ? 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 transition'
+          : 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white transition';
+      });
+    }
+
+    function closeDrawer() {
+      document.getElementById('nav-drawer').classList.add('-translate-x-full');
+      const bd = document.getElementById('drawer-backdrop');
+      bd.classList.add('opacity-0');
+      setTimeout(() => bd.classList.add('hidden'), 200);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshAll();
+
+      document.getElementById('btn-menu').onclick = () => {
+        document.getElementById('nav-drawer').classList.remove('-translate-x-full');
+        const bd = document.getElementById('drawer-backdrop');
+        bd.classList.remove('hidden');
+        setTimeout(() => bd.classList.remove('opacity-0'), 10);
+      };
+      document.getElementById('btn-close-drawer').onclick = closeDrawer;
+      document.getElementById('drawer-backdrop').onclick = closeDrawer;
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.onclick = () => {
+          const target = item.dataset.nav;
+          closeDrawer();
+          if (target === 'qr') { openQRModal('out'); return; }
+          if (target === 'map') { document.getElementById('section-map').scrollIntoView({ behavior: 'smooth' }); return; }
+          switchTab(target);
+          document.getElementById(`tab-${target}`).scrollIntoView({ behavior: 'smooth' });
+        };
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
+
+      document.querySelectorAll('.kpi-pill').forEach(pill => {
+        pill.onclick = () => {
+          const f = pill.dataset.filter;
+          state.mapFilter = state.mapFilter === f ? 'all' : f;
+          if (f === 'Perlu Cek') {
+            const alertUnit = units.find(u => u.status === 'Perlu Cek');
+            if (alertUnit) openInspectPanel(alertUnit.id);
+          } else if (f === 'Siap' || f === 'Mengisi') {
+            switchTab('rack');
+            document.getElementById('tab-rack').scrollIntoView({ behavior: 'smooth' });
+          }
+          renderMap();
+          showToast(`Filter: ${state.mapFilter === 'all' ? 'semua unit' : state.mapFilter}`, 'info');
+        };
+      });
+
+      document.querySelectorAll('.map-filter-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.mapFilter = btn.dataset.mapFilter;
+          document.querySelectorAll('.map-filter-btn').forEach(b => {
+            b.className = b === btn
+              ? 'map-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 transition'
+              : 'map-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800/70 transition';
+          });
+          renderMap();
+        };
+      });
+
+      document.getElementById('map-search').addEventListener('input', (e) => { state.searchQuery = e.target.value; renderMap(); });
+
+      document.getElementById('hub-pin').onclick = () => { switchTab('rack'); document.getElementById('tab-rack').scrollIntoView({ behavior: 'smooth' }); };
+
+      document.getElementById('btn-time-mode').onclick = () => {
+        state.timeMode = state.timeMode === 'day' ? 'night' : 'day';
+        const isNight = state.timeMode === 'night';
+        document.getElementById('time-icon').textContent = isNight ? '🌙' : '☀️';
+        document.getElementById('time-label').textContent = isNight ? 'Malam: bagan' : 'Siang: PV';
+        document.getElementById('night-stage-bar').classList.toggle('hidden', !isNight);
+        renderMap(); renderRack();
+        showToast(isNight ? 'Mode malam: lampu LED 150 W aktif' : 'Mode siang: pengisian PLTS aktif', 'info');
+      };
+
+      document.getElementById('btn-weather-mode').onclick = () => {
+        state.weather = state.weather === 'cerah' ? 'mendung' : 'cerah';
+        const isCerah = state.weather === 'cerah';
+        document.getElementById('weather-icon').textContent = isCerah ? '🌤️' : '☁️';
+        document.getElementById('weather-label').textContent = isCerah ? 'Cerah' : 'Mendung';
+        renderRack(); renderPVChart();
+      };
+
+      const stageClocks = ['19.00–22.00', '22.00–01.00', '01.00–04.00'];
+      document.querySelectorAll('.stage-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.nightStage = +btn.dataset.stage;
+          document.getElementById('stage-clock').textContent = stageClocks[state.nightStage];
+          document.querySelectorAll('.stage-btn').forEach(b => {
+            b.className = b === btn
+              ? 'stage-btn px-2 py-0.5 rounded-md font-mono font-bold bg-sky-500 text-slate-950'
+              : 'stage-btn px-2 py-0.5 rounded-md font-mono font-semibold text-slate-300 hover:bg-slate-700';
+          });
+          renderMap();
+        };
+      });
+
+      document.getElementById('btn-mode-follow').onclick = () => {
+        state.pvMode = 'follow';
+        document.getElementById('btn-mode-follow').className = 'px-2.5 py-2 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition text-left';
+        document.getElementById('btn-mode-fixed').className = 'px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-left';
+        renderPVChart();
+      };
+      document.getElementById('btn-mode-fixed').onclick = () => {
+        state.pvMode = 'fixed';
+        document.getElementById('btn-mode-fixed').className = 'px-2.5 py-2 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition text-left';
+        document.getElementById('btn-mode-follow').className = 'px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition text-left';
+        renderPVChart();
+      };
+
+      document.getElementById('btn-zoom-in').onclick = () => { state.zoom = Math.min(2.2, +(state.zoom + 0.2).toFixed(2)); applyMapTransform(); };
+      document.getElementById('btn-zoom-out').onclick = () => { state.zoom = Math.max(0.7, +(state.zoom - 0.2).toFixed(2)); applyMapTransform(); };
+      document.getElementById('btn-zoom-reset').onclick = () => { state.zoom = 1; state.panX = 0; state.panY = 0; applyMapTransform(); };
+
+      const mapContainer = document.getElementById('map-container');
+      mapContainer.addEventListener('mousedown', (e) => { state.isPanning = true; state.startX = e.clientX - state.panX; state.startY = e.clientY - state.panY; });
+      window.addEventListener('mousemove', (e) => { if (!state.isPanning) return; state.panX = e.clientX - state.startX; state.panY = e.clientY - state.startY; applyMapTransform(); });
+      window.addEventListener('mouseup', () => { state.isPanning = false; });
+
+      document.getElementById('btn-close-inspect').onclick = () => {
+        document.getElementById('inspect-panel').classList.add('translate-x-full');
+        state.selectedUnitId = null;
+        renderMap();
+      };
+
+      document.getElementById('btn-open-qr').onclick = () => openQRModal('out');
+      document.getElementById('btn-close-qr').onclick = closeQRModal;
+      document.getElementById('qr-tab-out').onclick = () => switchQRTab('out');
+      document.getElementById('qr-tab-in').onclick = () => switchQRTab('in');
+
+      document.getElementById('btn-submit-qr-out').onclick = () => {
+        const unitId = document.getElementById('qr-select-unit-out').value;
+        const fishId = document.getElementById('qr-select-fisherman').value;
+        if (!unitId) return showToast('Tidak ada paket berstatus siap.', 'alert');
+        const u = units.find(x => x.id === unitId);
+        const f = getFisherman(fishId);
+        u.status = 'Dipinjam'; u.fishermanId = fishId; u.lastSync = 'Keluar baru saja';
+        closeQRModal(); refreshAll();
+        showToast(`${u.id} dipinjamkan ke ${f.name} → pin muncul di peta`, 'success');
+      };
+
+      document.getElementById('btn-submit-qr-in').onclick = () => {
+        const unitId = document.getElementById('qr-select-unit-in').value;
+        if (!unitId) return showToast('Tidak ada paket berstatus dipinjam.', 'alert');
+        const u = units.find(x => x.id === unitId);
+        const f = getFisherman(u.fishermanId);
+        if (f) f.nights += 1;
+        u.status = 'Mengisi'; u.fishermanId = null; u.soc = 28; u.cycles += 1; u.lastSync = 'Sync WiFi baru saja';
+        closeQRModal(); refreshAll();
+        showToast(`${u.id} kembali dan sync selesai → mengisi di slot ${u.slot}`, 'success');
+      };
+
+      document.getElementById('btn-wa-preview-top').onclick = () => openWhatsAppModal('NL-01');
+      document.getElementById('btn-close-wa').onclick = () => { const m = document.getElementById('wa-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+      document.getElementById('btn-copy-wa').onclick = () => {
+        const ta = document.createElement('textarea');
+        ta.value = document.getElementById('wa-message-text').textContent;
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        showToast('Pesan WhatsApp disalin', 'success');
+      };
+    });
+  </script>
+
+<script>
+(function(){
+  var v=document.getElementById('mode-viewer'), o=document.getElementById('mode-operator');
+  var links=document.querySelectorAll('#tb-nav a[data-mode]');
+  function tbApply(){
+    var m = location.hash==='#operator' ? 'operator' : 'viewer';
+    v.classList.toggle('is-hidden', m!=='viewer');
+    o.classList.toggle('is-hidden', m!=='operator');
+    links.forEach(function(a){ a.classList.toggle('tb-active', a.dataset.mode===m); });
+    document.title = m==='operator' ? 'TerangBagan Operator · PPN Karangantu' : 'TerangBagan model 3D';
+    window.scrollTo(0,0);
+    if(m==='viewer') window.dispatchEvent(new Event('resize'));
+  }
+  window.addEventListener('hashchange', tbApply);
+  tbApply();
+})();
 </script>
 </body>
 </html>
